@@ -33,6 +33,13 @@ const Art = (function () {
         ? `<rect x="${(x - s).toFixed(1)}" y="${(y - s * 0.6).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${(s * 1.2).toFixed(1)}" rx="1.5" fill="${c}"/>`
         : `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${s.toFixed(1)}" ry="${(s * 0.6).toFixed(1)}" fill="${c}" opacity=".9"/>`;
     }
+    if (opts.grains) {
+      for (let i = 0; i < 22; i++) {
+        const ang = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.9;
+        const x = 100 + Math.cos(ang) * 62 * rr, y = 79 + Math.sin(ang) * 16 * rr;
+        dots = `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.6" ry="1.3" fill="#ffffff" opacity=".75" transform="rotate(${(rnd() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>` + dots;
+      }
+    }
     let swirl = opts.chunky ? "" : `<path d="M78 76 q22 -9 44 0 q-20 7 -38 2" fill="none" stroke="${mix(surface, "#ffffff", 0.45)}" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
     return `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
 <ellipse cx="100" cy="128" rx="78" ry="8" fill="#000" opacity=".07"/>
@@ -70,6 +77,10 @@ ${swirl}${dots}
         const x = 46 + i * 16 + rnd() * 6, y = 44 + rnd() * 14;
         items += `<path d="M${x} ${y} q${(4 + rnd() * 6).toFixed(1)} 22 ${(-2 + rnd() * 4).toFixed(1)} 46" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/><path d="M${x} ${y} q${(4 + rnd() * 6).toFixed(1)} 22 ${(-2 + rnd() * 4).toFixed(1)} 46" fill="none" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
       }
+    } else if (shape === "tui") {
+      items += `<rect x="92" y="78" width="16" height="40" rx="7" fill="#9ec5e8" stroke="#6f9cc4" stroke-width="1.5"/><ellipse cx="100" cy="76" rx="30" ry="9" fill="#bcd8ef" stroke="#6f9cc4" stroke-width="1.5"/>`;
+      items += `<path d="M76 74 Q100 14 124 74 Z" fill="${color}" opacity=".85" stroke="#d8d2c8" stroke-width="1.5"/>`;
+      for (let i = 0; i < 5; i++) items += `<path d="M${80 + i * 10} 72 Q${100} ${20 + i * 2} ${120 - i * 10} 72" fill="none" stroke="#ffffff" stroke-width="1" opacity=".7"/>`;
     } else if (shape === "chen") {
       items += `<path d="M62 60 Q66 104 100 104 Q134 104 138 60 Z" fill="#ffffff" stroke="#e2dad0" stroke-width="2"/><ellipse cx="100" cy="60" rx="38" ry="10" fill="${mix(color, "#d9c7ae", 0.35)}" stroke="#e2dad0" stroke-width="2"/><ellipse cx="92" cy="58" rx="14" ry="3.5" fill="#ffffff" opacity=".6"/>`;
     } else { // miếng

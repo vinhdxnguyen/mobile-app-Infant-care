@@ -3,8 +3,9 @@
 Ứng dụng web chạy trên điện thoại để chăm sóc bé từ 0 đến 24 tháng:
 
 - **Hôm nay:** tuổi của bé, số bữa ăn dặm và thực đơn hôm nay, lần đo gần nhất.
-- **Ăn dặm:** thực đơn 30 ngày theo tuổi bé (kết hợp bột, cháo kiểu Việt và món để bé tự cầm ăn), công thức từng món có hình minh họa, hướng dẫn theo giai đoạn, dị ứng, thực phẩm cần tránh, phòng hóc nghẹn.
-- **Sức khỏe:** dấu hiệu cần đi cấp cứu, chăm sóc khi sốt, tiêu chảy.
+- **Bé ăn:** thực đơn 30 ngày theo tuổi bé, mỗi bữa 2 lựa chọn (bột hoặc cháo kiểu Việt, món để bé tự cầm ăn), nút chọn món, ước tính năng lượng và sắt có số tham khảo, công thức có hình minh họa, hướng dẫn theo giai đoạn, dị ứng, phòng hóc nghẹn, lịch sử 30 ngày.
+- **Mẹ:** nhu cầu dinh dưỡng của mẹ cho con bú, vitamin và chất bổ sung theo nguồn chính thức, thực đơn 30 ngày có lựa chọn, lịch sử 30 ngày.
+- **Sức khỏe:** số cấp cứu và bệnh viện nhi (Singapore, Việt Nam), dấu hiệu cần đi cấp cứu, chăm sóc khi sốt, tiêu chảy.
 - **Tăng trưởng:** nhập cân nặng, chiều dài và so với Chuẩn tăng trưởng WHO cho bé gái (P3–P97).
 - **Thêm:** thông tin bé, sao lưu và nhập dữ liệu, nguồn tham khảo.
 

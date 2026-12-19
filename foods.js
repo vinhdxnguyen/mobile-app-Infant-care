@@ -157,3 +157,86 @@ const ALLERGEN_NOTE = {
   "trứng": "Lần đầu: cho lượng nhỏ, theo dõi 2–3 ngày. Hướng dẫn của Bộ Y tế dùng lòng đỏ cho trẻ dưới 12 tháng; AAP khuyên cho thử trứng nấu chín kỹ sớm để giảm nguy cơ dị ứng. Hỏi bác sĩ nếu bé bị chàm nặng.",
   "default": "Nếu đây là lần đầu bé ăn món này: cho lượng nhỏ, không thử thêm món mới khác trong 2–3 ngày, theo dõi mẩn đỏ, nôn, tiêu chảy. Sưng môi, mặt hoặc khó thở: gọi {EM} ngay."
 };
+
+// Hàm lượng dinh dưỡng trên 100 g phần ăn được (Matvaretabellen, Cơ quan An toàn Thực phẩm Na Uy – Mattilsynet).
+// [năng lượng kcal, đạm g, sắt mg]
+const NUTR = {
+  rice:   { kcal: 357, prot: 6.4,  fe: 0.2, name: "gạo trắng (chưa nấu)" },
+  beef:   { kcal: 131, prot: 22,   fe: 2.1, name: "thịt bò sống" },
+  chicken:{ kcal: 111, prot: 23,   fe: 0.4, name: "phi lê gà bỏ da sống" },
+  pork:   { kcal: 112, prot: 23.1, fe: 0.8, name: "thịt thăn heo sống" },
+  liver:  { kcal: 133, prot: 19.1, fe: 9.2, name: "gan gà sống" },
+  salmon: { kcal: 223, prot: 19.9, fe: 0.3, name: "cá hồi nuôi sống" },
+  catfish:{ kcal: 97,  prot: 18.6, fe: 0.2, name: "cá da trơn sống (dùng ước tính cho cá thịt trắng)" },
+  shrimp: { kcal: 102, prot: 21,   fe: 0.2, name: "tôm sống" },
+  yolk:   { kcal: 321, prot: 16,   fe: 5.3, name: "lòng đỏ trứng sống", unit: 18 },
+  egg:    { kcal: 149, prot: 13,   fe: 2,   name: "trứng gà sống", unit: 55 },
+  tofu:   { kcal: 133, prot: 13.4, fe: 2.4, name: "đậu phụ" },
+  oil:    { kcal: 892, prot: 0.2,  fe: 0,   name: "dầu ăn", density: 0.9 }
+};
+// Đạm trong món → khóa NUTR
+const PROTEIN_NUTR = { bo: "beef", ga: "chicken", heo: "pork", gan: "liver", cahoi: "salmon", caloc: "catfish", cadh: "catfish", tom: "shrimp", trung: "egg", dauphu: "tofu" };
+// Món cơm gia đình: thành phần dùng để ước tính (null = chưa có số liệu)
+const FAMILY_NUTR = {
+  "f-ca-kho": ["catfish"], "f-rau-ngot": ["pork", "egg"], "f-ga-bongcai": ["chicken"], "f-dauphu-ca": ["tofu"],
+  "f-bun-ga": null, "f-tom-rim": ["shrimp"], "f-trung-thit": ["egg", "pork"], "f-nui-bo": null, "f-gan": ["liver"], "f-ca-hoi": ["salmon"]
+};
+// Nhu cầu mỗi ngày của bé
+const BABY_NEEDS = [
+  { from: 6, to: 9, kcal: 200, fe: 11 },
+  { from: 9, to: 12, kcal: 300, fe: 11 },
+  { from: 12, to: 25, kcal: 550, fe: 7 }
+];
+
+// Độ đặc của bột / cháo theo tuổi (Bộ Y tế)
+const TEXTURE = {
+  bot6: "Bột loãng vừa, mịn: nghiêng thìa không chảy thành dòng.",
+  chao6: "Cháo nấu thật nhừ rồi rây hoặc xay nhuyễn, mịn như bột.",
+  bot78: "Bột đặc dần.",
+  chao78: "Cháo nhừ nghiền, để lợn cợn dần (tăng độ thô).",
+  chao911: "Cháo đặc, hạt to dần đến cơm nát; thịt, rau băm nhỏ 2–3 mm.",
+  chao12: "Cháo hạt hoặc cơm nát; thịt thái nhỏ."
+};
+
+// Túi nhai (núm ăn dặm)
+const FEEDER = { id: "tui-nhai", name: "Trái cây chín mềm trong túi nhai (núm ăn dặm)", color: "#f6d860", shape: "tui", maxAge: 9,
+  prep: "Cho miếng chuối hoặc xoài chín mềm vào túi nhai sạch, đóng chặt. Rửa và tiệt trùng túi theo hướng dẫn của nhà sản xuất sau mỗi lần dùng; bỏ túi khi lưới hoặc núm bị rách." };
+
+// Thực đơn mẹ cho con bú
+const MOM = {
+  sang: [
+    { id: "m-pho-bo", name: "Phở bò (nhiều rau thơm)", color: "#e9d8b4", top: ["#8c3b2e", "#4f8a3c"], tags: ["đạm", "sắt"], ing: ["Bánh phở", "Thịt bò chín hoặc tái chín kỹ", "Hành, rau thơm, giá"], steps: ["Trụng bánh phở, xếp thịt bò.", "Chan nước dùng nóng, thêm rau.", "Ăn ít mặn; hạn chế ớt nếu bé phản ứng."] },
+    { id: "m-chao-ca", name: "Cháo cá hồi rau cải", color: "#efe6d2", top: ["#f08a5d", "#4f8a3c"], tags: ["đạm", "DHA (cá béo)"], ing: ["Gạo", "Cá hồi", "Rau cải", "Hành, gừng"], steps: ["Nấu cháo nhừ.", "Cho cá hồi đã gỡ xương vào, đun chín.", "Thêm rau cải thái nhỏ, nêm vừa."] },
+    { id: "m-xoi-trung", name: "Xôi đậu xanh và trứng luộc", color: "#f3e6b0", top: ["#f5c518", "#a8cf6f"], tags: ["đạm", "năng lượng"], ing: ["Gạo nếp", "Đậu xanh", "Trứng gà"], steps: ["Ngâm gạo nếp và đậu xanh, đồ chín.", "Luộc trứng chín kỹ (10 phút)."] },
+    { id: "m-banhmi-sua", name: "Bánh mì trứng ốp, cà chua, một ly sữa", color: "#e7c48a", top: ["#f5c518", "#e2553a"], tags: ["đạm", "canxi"], ing: ["Bánh mì", "Trứng", "Cà chua, dưa leo", "Sữa tươi tiệt trùng hoặc sữa đậu nành"], steps: ["Ốp trứng chín kỹ, kẹp bánh mì với rau.", "Uống kèm 1 ly sữa."] },
+    { id: "m-bun-ca", name: "Bún cá rô phi, rau cải", color: "#efe9dc", top: ["#f1dcc8", "#4f8a3c", "#e2553a"], tags: ["đạm", "cá ít thủy ngân"], ing: ["Bún", "Cá rô phi (diêu hồng)", "Cà chua, rau cải"], steps: ["Chiên hoặc hấp cá, gỡ xương.", "Nấu nước dùng với cà chua, cho bún, cá, rau."] },
+    { id: "m-yenmach", name: "Yến mạch nấu sữa, chuối, hạt", color: "#efe1c4", top: ["#f6d860", "#a0703f"], tags: ["canxi", "chất xơ"], ing: ["Yến mạch", "Sữa", "Chuối", "Hạnh nhân hoặc óc chó"], steps: ["Nấu yến mạch với sữa 3–5 phút.", "Thêm chuối thái lát và hạt."] },
+    { id: "m-mien-ga", name: "Miến gà", color: "#efe6d2", top: ["#e3b98f", "#4f8a3c"], tags: ["đạm"], ing: ["Miến dong", "Thịt gà", "Nấm, hành, rau răm"], steps: ["Luộc gà, xé sợi; lấy nước luộc làm nước dùng.", "Trụng miến, cho gà, nấm, chan nước dùng."] },
+    { id: "m-banh-cuon", name: "Bánh cuốn, chả, một ly sữa đậu nành", color: "#f3efe6", top: ["#d4907c", "#4f8a3c"], tags: ["năng lượng", "canxi (nếu sữa có bổ sung)"], ing: ["Bánh cuốn nhân thịt", "Chả lụa", "Rau thơm", "Sữa đậu nành"], steps: ["Ăn kèm rau thơm, nước chấm ít mặn.", "Uống kèm sữa đậu nành."] }
+  ],
+  chinh: [
+    { id: "m-ca-hoi-kho", name: "Cơm, cá hồi kho, canh rau ngót, rau luộc", color: "#f08a5d", top: ["#f08a5d", "#4f8a3c"], tags: ["đạm", "DHA (cá béo)"], ing: ["Cơm", "Cá hồi", "Rau ngót, thịt băm", "Rau luộc"], steps: ["Kho cá hồi với nước mắm, hành, tiêu, ít đường.", "Nấu canh rau ngót thịt băm.", "Luộc thêm một đĩa rau."] },
+    { id: "m-bo-bongcai", name: "Cơm, bò xào bông cải, canh bí đỏ", color: "#5c9a3a", top: ["#8c3b2e", "#5c9a3a", "#f39c34"], tags: ["đạm", "sắt"], ing: ["Cơm", "Thịt bò", "Bông cải xanh", "Bí đỏ"], steps: ["Xào bò nhanh tay, để riêng; xào bông cải rồi trộn lại.", "Nấu canh bí đỏ."] },
+    { id: "m-ga-mongtoi", name: "Cơm, gà luộc, canh mồng tơi, đậu bắp luộc", color: "#3d7a3a", top: ["#e3b98f", "#3d7a3a"], tags: ["đạm"], ing: ["Cơm", "Thịt gà", "Mồng tơi", "Đậu bắp"], steps: ["Luộc gà chín kỹ, chặt miếng.", "Nấu canh mồng tơi với tôm khô hoặc thịt băm.", "Luộc đậu bắp."] },
+    { id: "m-dauphu-trung", name: "Cơm, đậu phụ sốt cà, trứng chiên, canh cải", color: "#e2553a", top: ["#f3ead8", "#e2553a", "#f5c518"], tags: ["đạm", "canxi"], ing: ["Cơm", "Đậu phụ", "Cà chua", "Trứng", "Cải xanh"], steps: ["Sốt cà chua, cho đậu phụ om 5 phút.", "Chiên trứng chín kỹ.", "Nấu canh cải."] },
+    { id: "m-tom-canhchua", name: "Cơm, tôm rim, canh chua cá basa", color: "#f4a07a", top: ["#f4a07a", "#efe4d2", "#e2553a"], tags: ["đạm", "cá ít thủy ngân"], ing: ["Cơm", "Tôm", "Cá basa", "Thơm (dứa), cà chua, bạc hà, giá"], steps: ["Rim tôm với hành, nước mắm.", "Nấu canh chua cá basa với thơm, cà chua, rau."] },
+    { id: "m-suon-bixanh", name: "Cơm, sườn heo rim, canh bí xanh", color: "#a8cf6f", top: ["#b26a4a", "#a8cf6f"], tags: ["đạm"], ing: ["Cơm", "Sườn heo", "Bí xanh"], steps: ["Rim sườn với hành tỏi, nước mắm.", "Nấu canh bí xanh với tôm khô."] },
+    { id: "m-gan-xao", name: "Cơm, gan heo xào hành, canh rau dền", color: "#6b2d2a", top: ["#6b2d2a", "#9b2f5a"], tags: ["sắt", "vitamin A"], weekly: true, ing: ["Cơm", "Gan heo", "Hành tây", "Rau dền"], steps: ["Rửa sạch gan, thái mỏng, xào chín kỹ với hành tây.", "Nấu canh rau dền."] },
+    { id: "m-ca-ro-phi", name: "Cơm, cá diêu hồng hấp gừng, canh cải bó xôi", color: "#f1dcc8", top: ["#f1dcc8", "#3f7d34"], tags: ["đạm", "cá ít thủy ngân"], ing: ["Cơm", "Cá diêu hồng", "Gừng, hành", "Cải bó xôi"], steps: ["Hấp cá với gừng, hành 15–20 phút.", "Nấu canh cải bó xôi."] },
+    { id: "m-thit-kho-trung", name: "Cơm, thịt kho trứng, dưa leo, canh bầu", color: "#b26a4a", top: ["#b26a4a", "#f5c518", "#a8cf6f"], tags: ["đạm", "sắt"], ing: ["Cơm", "Thịt ba chỉ hoặc nạc vai", "Trứng", "Dưa leo", "Bầu"], steps: ["Kho thịt với trứng, nước dừa, nêm vừa.", "Nấu canh bầu, ăn kèm dưa leo."] },
+    { id: "m-ca-ngu-sot", name: "Cơm, cá trích sốt cà, rau muống luộc", color: "#d9543b", top: ["#9aa7b0", "#e2553a", "#4f8a3c"], tags: ["đạm", "DHA (cá béo)", "cá ít thủy ngân"], ing: ["Cơm", "Cá trích", "Cà chua", "Rau muống"], steps: ["Chiên sơ cá, sốt với cà chua.", "Luộc rau muống."] },
+    { id: "m-dau-hu-nam", name: "Cơm, đậu phụ non hấp nấm, thịt băm, canh rau ngót", color: "#f3ead8", top: ["#f3ead8", "#a0703f", "#4f8a3c"], tags: ["đạm", "canxi"], ing: ["Cơm", "Đậu phụ non", "Nấm", "Thịt băm", "Rau ngót"], steps: ["Xào thịt băm với nấm, rưới lên đậu phụ, hấp 10 phút.", "Nấu canh rau ngót."] },
+    { id: "m-bo-ham", name: "Cơm, bò hầm cà rốt khoai tây, rau cải luộc", color: "#c8642c", top: ["#8c3b2e", "#f07f2a", "#e6cf86"], tags: ["đạm", "sắt"], ing: ["Cơm", "Thịt bò", "Cà rốt, khoai tây", "Rau cải"], steps: ["Hầm bò đến mềm, cho cà rốt, khoai tây hầm tiếp.", "Luộc rau cải."] }
+  ],
+  phu: [
+    { id: "m-sua-chua", name: "Sữa chua và trái cây", color: "#f7f3ea", shape: "chen", tags: ["canxi"], ing: ["Sữa chua", "Trái cây chín"], steps: ["Ăn kèm trái cây cắt miếng."] },
+    { id: "m-sua", name: "Một ly sữa (hoặc sữa đậu nành có bổ sung canxi)", color: "#f7f3ea", shape: "chen", tags: ["canxi"], ing: ["Sữa tươi tiệt trùng hoặc sữa đậu nành"], steps: ["Uống 1 ly khoảng 200–250 ml."] },
+    { id: "m-cam", name: "Cam hoặc bưởi", color: "#f8a33c", shape: "mieng", tags: ["vitamin C"], ing: ["Cam hoặc bưởi"], steps: ["Ăn tép, hoặc vắt nước uống không thêm đường."] },
+    { id: "m-khoai-lang", name: "Khoai lang luộc", color: "#e98b3a", shape: "mieng", tags: ["năng lượng", "chất xơ"], ing: ["Khoai lang"], steps: ["Luộc hoặc hấp chín."] },
+    { id: "m-hat", name: "Một nắm hạt (óc chó, hạnh nhân)", color: "#a0703f", shape: "mieng", tags: ["chất béo tốt"], ing: ["Óc chó, hạnh nhân không muối"], steps: ["Một nắm nhỏ."] },
+    { id: "m-che-dau-do", name: "Chè đậu đỏ ít đường", color: "#8e3b3b", shape: "chen", tags: ["năng lượng", "chất xơ"], ing: ["Đậu đỏ", "Ít đường"], steps: ["Nấu đậu nhừ, cho rất ít đường."] },
+    { id: "m-chuoi", name: "Chuối và một ly sữa đậu nành", color: "#f6d860", shape: "mieng", tags: ["năng lượng"], ing: ["Chuối", "Sữa đậu nành"], steps: ["Ăn kèm."] },
+    { id: "m-du-du", name: "Đu đủ chín", color: "#f6914a", shape: "mieng", tags: ["vitamin A, C"], ing: ["Đu đủ chín"], steps: ["Cắt miếng."] }
+  ]
+};
+const MOM_SLOTS = [["sang", "Bữa sáng", "khoảng 7h"], ["chinh", "Bữa trưa", "khoảng 12h"], ["phu", "Bữa phụ chiều", "khoảng 15h30"], ["chinh", "Bữa tối", "khoảng 18h30"], ["phu", "Bữa phụ tối", "khoảng 21h"]];

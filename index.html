@@ -51,6 +51,7 @@
     <button data-fview="plan" class="on">Thực đơn 30 ngày</button>
     <button data-fview="lib">Món ăn &amp; cách làm</button>
     <button data-fview="guide">Hướng dẫn</button>
+    <button data-fview="hist">Lịch sử</button>
   </div>
 
   <div id="fv-plan" class="fview">
@@ -64,14 +65,34 @@
       <p class="small">Mỗi bữa gồm một món đút thìa kiểu Việt (bột, cháo, cơm nát) và một món mềm để bé tự cầm ăn. Lượng nguyên liệu tự điều chỉnh theo tuổi đang chọn.</p>
       <div class="seg" id="libAge"></div>
       <div class="seg" id="libType"></div>
+      <div class="seg" id="libBase"></div>
     </div>
     <div class="grid" id="libList"></div>
     <p class="muted small">Hình minh họa được vẽ trong ứng dụng, chỉ để dễ hình dung món ăn.</p>
   </div>
 
+  <div id="fv-hist" class="fview" hidden>
+    <div class="card">
+      <h2>Lịch sử 30 ngày của bé</h2>
+      <div id="histBaby"></div>
+    </div>
+  </div>
+
   <div id="fv-guide" class="fview" hidden>
     <div class="seg" id="stageSeg"></div>
     <div id="stageDetail"></div>
+
+    <details class="card" open>
+      <summary><h2>Bột hay cháo?</h2></summary>
+      <p class="small">Cả hai đều là món ăn dặm truyền thống. Hướng dẫn của Bộ Y tế cho trẻ 6–8 tháng dùng "bột hoặc cháo nấu nhừ", nghiền nhuyễn rồi thô dần<span data-refs="moh"></span>. Thực đơn trong ứng dụng gợi ý cả bột lẫn cháo; mỗi bữa bạn chọn một.</p>
+      <ul>
+        <li><b>6 tháng:</b> bột mịn, hoặc cháo nấu thật nhừ rồi rây hoặc xay nhuyễn. Đặc vừa: nghiêng thìa không chảy thành dòng.</li>
+        <li><b>7–8 tháng:</b> bột đặc dần, hoặc cháo nhừ nghiền, để lợn cợn dần.</li>
+        <li><b>9–11 tháng:</b> cháo đặc, hạt to dần đến cơm nát; thịt, rau băm nhỏ 2–3 mm.</li>
+        <li><b>12–24 tháng:</b> cơm nát, thức ăn gia đình thái nhỏ.</li>
+      </ul>
+      <p class="small muted">Nguồn:<span data-refs="moh"></span></p>
+    </details>
 
     <details class="card" open>
       <summary><h2>Kết hợp ăn dặm kiểu Việt và bé tự ăn</h2></summary>
@@ -96,6 +117,18 @@
         <li><b>Ọe</b> (đẩy thức ăn ra, ho, mặt đỏ, vẫn có tiếng) là phản xạ bình thường khi tập ăn và giảm dần. <b>Hóc</b> là khi bé không khóc, không ho, không thở được: gọi <b class="em-num">115</b> ngay và sơ cứu.</li>
         <li>Nên học lớp sơ cứu hóc dị vật cho trẻ nhỏ trước khi cho bé tự ăn.</li>
         <li>Chờ đến khi bé ngồi vững và nhai nuốt tốt. Bé sinh non hoặc khó ngồi, khó nuốt: hỏi bác sĩ trước.</li>
+      </ul>
+    </details>
+
+    <details class="card">
+      <summary><h2>Túi nhai (núm ăn dặm) hay cắt que?</h2></summary>
+      <p class="small">Túi nhai là túi lưới hoặc núm silicon, cho trái cây hay thức ăn nghiền vào để bé mút.</p>
+      <ul>
+        <li>WHO, AAP, NHS và Bộ Y tế đều hướng dẫn cho bé ăn bột, cháo bằng thìa và cho bé tập cầm thức ăn mềm<span data-refs="moh,aapblw,nhs6"></span>. Tôi không tìm thấy hướng dẫn nào của các tổ chức này khuyên dùng túi nhai.</li>
+        <li>Một bài phân tích trên tạp chí Advances in Nutrition (2018) nhận xét: núm lưới, núm silicon không cho bé nhai thật; chưa có bằng chứng chúng giúp giảm hóc; gần như chưa có nghiên cứu về các sản phẩm này<span data-refs="theurich"></span>.</li>
+        <li><b>Điểm được:</b> bé làm quen vị trái cây mà không ăn miếng to; tiện khi ra ngoài.</li>
+        <li><b>Điểm hạn chế:</b> bé không tập nhai, nuốt miếng thức ăn; phải rửa và tiệt trùng kỹ; bỏ túi khi rách.</li>
+        <li><b>Kết luận:</b> cắt que mềm (tự cầm) và bột, cháo đút thìa là cách được các hướng dẫn chính thức ủng hộ. Túi nhai có thể dùng thỉnh thoảng, không thay hai cách trên. Thực đơn trong ứng dụng thỉnh thoảng gợi ý túi nhai như một lựa chọn B.</li>
       </ul>
     </details>
 
@@ -156,6 +189,19 @@
       </ul>
     </details>
   </div>
+</section>
+
+<!-- MẸ -->
+<section id="tab-mom" class="tab">
+  <div class="card" id="momNeeds"></div>
+  <div class="card" id="momVit"></div>
+  <div class="card" id="momHead"></div>
+  <div id="momDay"></div>
+  <div class="card">
+    <h2>Lịch sử 30 ngày của mẹ</h2>
+    <div id="histMom"></div>
+  </div>
+  <div class="card note"><p class="small">Thông tin chung để tham khảo. Mẹ có bệnh lý, dị ứng, ăn chay hoặc đang dùng thuốc: hỏi bác sĩ về chế độ ăn và chất bổ sung.</p></div>
 </section>
 
 <!-- SỨC KHỎE -->
@@ -334,9 +380,10 @@
 
 <nav class="tabs">
   <button data-go="today" class="active"><span>🏠</span>Hôm nay</button>
-  <button data-go="food"><span>🥣</span>Ăn dặm</button>
+  <button data-go="food"><span>🥣</span>Bé ăn</button>
+  <button data-go="mom"><span>🤱</span>Mẹ</button>
   <button data-go="health"><span>🩺</span>Sức khỏe</button>
-  <button data-go="growth"><span>📈</span>Tăng trưởng</button>
+  <button data-go="growth"><span>📈</span>Cân đo</button>
   <button data-go="more"><span>⚙️</span>Thêm</button>
 </nav>
 

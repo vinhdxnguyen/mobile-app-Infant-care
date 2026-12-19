@@ -116,31 +116,61 @@
       "<ul>" + stage.tips.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
   }
 
+  // ---------- Tham khảo ----------
+  function refNo(key) { for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].key === key) return i + 1; return 0; }
+  function ref() {
+    var ns = Array.prototype.slice.call(arguments).map(refNo).filter(Boolean);
+    return ns.length ? ' <span class="refs">' + ns.map(function (n) { return '<a href="#src-' + n + '" class="ref" data-ref="' + n + '">[' + n + "]</a>"; }).join("") + "</span>" : "";
+  }
+
   // ---------- Món ăn ----------
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function findBy(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
-
-  function mainName(r, m) {
-    var p = PROTEINS[r.p], v = VEGS[r.v];
-    var pn = p.kind === "egg" ? (m < 12 ? "lòng đỏ trứng" : "trứng") : p.name;
-    var base = m < 9 ? "Bột" : m < 12 ? "Cháo" : "Cháo/cơm nát";
-    return base + " " + pn + " " + v.name + (r.x ? " thêm " + EXTRAS[r.x].name : "");
+  function mid(str) {
+    var m = String(str).match(/(\d+(?:[.,]\d+)?)(?:\s*–\s*(\d+(?:[.,]\d+)?))?/);
+    if (!m) return 0;
+    var a = parseFloat(m[1].replace(",", ".")), b = m[2] ? parseFloat(m[2].replace(",", ".")) : a;
+    return (a + b) / 2;
+  }
+  function needsFor(m) { for (var i = 0; i < BABY_NEEDS.length; i++) if (m >= BABY_NEEDS[i].from && m < BABY_NEEDS[i].to) return BABY_NEEDS[i]; return BABY_NEEDS[BABY_NEEDS.length - 1]; }
+  function addN(tot, key, grams) {
+    var n = NUTR[key]; if (!n || !grams) return;
+    tot.kcal += n.kcal * grams / 100; tot.prot += n.prot * grams / 100; tot.fe += n.fe * grams / 100;
+  }
+  function fmtN(n) {
+    return "≈ " + Math.round(n.kcal) + " kcal · " + num(n.prot, 1) + " g đạm · " + num(n.fe, 1) + " mg sắt";
   }
 
-  // Trả về món đã tính theo tuổi m: {title, svg, ing[], steps[], notes[], allergens[], iron, kind}
-  function recipe(type, id, m) {
-    var P = PORTION[portionKey(m)], r, out = { ing: [], steps: [], notes: [], allergens: [], kind: type, id: id };
-    if (type === "main") {
+  function mainName(r, m, base) {
+    var p = PROTEINS[r.p], v = VEGS[r.v];
+    var pn = p.kind === "egg" ? (m < 12 ? "lòng đỏ trứng" : "trứng") : p.name;
+    var b = m < 9 ? (base === "bot" ? "Bột" : "Cháo") : m < 12 ? "Cháo" : "Cháo hoặc cơm nát";
+    return b + " " + pn + " " + v.name + (r.x ? " thêm " + EXTRAS[r.x].name : "");
+  }
+  function textureFor(m, base) {
+    if (m < 7) return base === "bot" ? TEXTURE.bot6 : TEXTURE.chao6;
+    if (m < 9) return base === "bot" ? TEXTURE.bot78 : TEXTURE.chao78;
+    if (m < 12) return TEXTURE.chao911;
+    return TEXTURE.chao12;
+  }
+
+  // opt: {t: main|family|finger|feeder|snack|mom, id, base}
+  function recipe(opt, m) {
+    var t = opt.t, id = opt.id, P = PORTION[portionKey(m)], r;
+    var out = { ing: [], steps: [], notes: [], allergens: [], kind: t, id: id, nutr: null, nutrNote: "" };
+    if (t === "main") {
       r = findBy(MAINS, id); if (!r) return null;
+      var base = m < 9 ? (opt.base === "bot" ? "bot" : "chao") : "chao";
       var p = PROTEINS[r.p], v = VEGS[r.v], ex = r.x ? EXTRAS[r.x] : null;
-      var fine = m < 7, bot = m < 9;
-      out.title = mainName(r, m);
-      out.iron = !!p.iron; out.weekly = !!p.weekly;
+      var fine = m < 7;
+      out.title = mainName(r, m, base);
+      out.iron = !!p.iron; out.weekly = !!p.weekly; out.pkey = r.p;
+      out.texture = textureFor(m, base);
       if (p.allergen) out.allergens.push(p.allergen);
       if (ex) out.allergens.push(ex.allergen);
-      var tops = [p.color, v.color];
-      out.svg = Art.bowl(id + (bot ? "b" : "c"), bot ? Art.mix("#f6efe0", v.color, 0.35) : Art.mix("#efe6d2", v.color, 0.2), tops, { chunky: !bot });
-      out.ing.push(bot ? "Bột gạo " + P.grain : m < 12 ? "Gạo tẻ " + P.grain + " (hoặc cơm nấu từ lượng gạo này)" : "Gạo " + P.grain + " (nấu cháo hoặc cơm nát)");
+      var bot = base === "bot";
+      out.svg = Art.bowl(id + base + (m < 9 ? "s" : "c"), bot ? Art.mix("#f6efe0", v.color, 0.35) : Art.mix("#efe6d2", v.color, 0.25), [p.color, v.color], { chunky: m >= 9, grains: !bot });
+      out.ing.push(bot ? "Bột gạo " + P.grain : "Gạo tẻ " + P.grain + (m >= 9 ? " (hoặc cơm nấu từ lượng gạo này)" : ""));
       out.ing.push(p.kind === "egg" ? "Trứng gà: " + P.egg : p.kind === "tofu" ? "Đậu phụ " + P.tofu : cap(p.name) + " " + P.meat);
       out.ing.push(cap(v.name) + " " + P.veg);
       out.ing.push("Dầu ăn " + P.oil);
@@ -148,15 +178,13 @@
       out.ing.push("Thành phẩm: " + P.vol);
       out.steps.push("Rửa tay bằng xà phòng, rửa sạch dụng cụ; dùng dao, thớt riêng cho đồ sống và đồ chín.");
       if (p.kind === "egg") out.steps.push(m < 12 ? "Đập trứng, tách lấy lòng đỏ, đánh tan với 1 thìa nước." : "Đánh tan trứng với 1 thìa nước.");
-      else if (p.kind === "tofu") out.steps.push(m < 12 ? p.prep.replace(" (với bé lớn hơn thì cắt hạt lựu nhỏ)", "") : "Đậu phụ cắt hạt lựu nhỏ.");
+      else if (p.kind === "tofu") out.steps.push(m < 12 ? "Đậu phụ non nghiền nhuyễn." : "Đậu phụ cắt hạt lựu nhỏ.");
       else out.steps.push(m < 9 ? p.prep : p.prep.replace("băm hoặc xay thật nhuyễn", "băm nhỏ").replace("dằm nhuyễn", "tách nhỏ"));
       out.steps.push(v.prep + (fine ? " Xay hoặc nghiền thật mịn." : m < 9 ? " Nghiền nhuyễn (để hơi lợn cợn khi bé đã quen)." : " Băm nhỏ khoảng 2–3 mm."));
       var cooked = p.kind === "meat" && /hấp|luộc/.test(p.prep) && !/^Tôm/.test(p.prep);
-      if (bot) {
-        out.steps.push("Hòa bột gạo với khoảng 100 ml nước nguội, khuấy tan, đun sôi, khuấy đều tay, đậy vung để nhỏ lửa khoảng 5 phút.");
-      } else {
-        out.steps.push("Nấu cháo từ gạo đến khi nhừ và đặc (nếu nấu từ cơm: đun sôi, nhỏ lửa 15–20 phút, tắt bếp ủ thêm 7–8 phút).");
-      }
+      if (bot) out.steps.push("Hòa bột gạo với khoảng 100 ml nước nguội, khuấy tan, đun sôi, khuấy đều tay, đậy vung để nhỏ lửa khoảng 5 phút.");
+      else if (m < 9) out.steps.push("Vo gạo, nấu cháo với nhiều nước đến khi hạt gạo nở nhừ (hoặc nấu từ cơm: đun sôi, nhỏ lửa 15–20 phút, tắt bếp ủ thêm 7–8 phút). " + (fine ? "Rây hoặc xay cháo thật mịn." : "Nghiền cháo, để hơi lợn cợn khi bé đã quen."));
+      else out.steps.push("Nấu cháo từ gạo đến khi nhừ và đặc (nếu nấu từ cơm: đun sôi, nhỏ lửa 15–20 phút, tắt bếp ủ thêm 7–8 phút).");
       if (p.kind === "egg") out.steps.push("Đổ trứng vào nồi đang sôi, khuấy liên tục, đun đến khi trứng chín kỹ.");
       else if (p.kind === "tofu") out.steps.push("Cho đậu phụ vào, đun sôi lại 2–3 phút.");
       else if (cooked) out.steps.push("Cho cá đã gỡ xương vào, đun sôi lại 2–3 phút.");
@@ -167,124 +195,291 @@
       if (fine) out.notes.push("Những ngày đầu: bắt đầu 2–3 thìa con, tăng dần theo sức ăn của bé.");
       if (ex) out.notes.push(ex.note);
       if (p.weekly) out.notes.push("Gan rất giàu sắt và vitamin A; ứng dụng chỉ xếp gan khoảng 1 lần mỗi tuần.");
-    } else if (type === "finger") {
-      r = findBy(FINGERS, id); if (!r) return null;
+      var tot = { kcal: 0, prot: 0, fe: 0 };
+      addN(tot, "rice", mid(P.grain));
+      var nk = PROTEIN_NUTR[r.p];
+      if (p.kind === "egg") addN(tot, m < 12 ? "yolk" : "egg", m < 12 ? NUTR.yolk.unit : NUTR.egg.unit);
+      else if (p.kind === "tofu") addN(tot, "tofu", mid(P.tofu));
+      else addN(tot, nk, mid(P.meat));
+      addN(tot, "oil", mid(P.oil) * NUTR.oil.density);
+      out.nutr = tot;
+      out.nutrNote = "Tính từ gạo, " + (p.kind === "egg" ? (m < 12 ? "lòng đỏ trứng" : "trứng") : p.name) + " và dầu ăn theo lượng ở trên; chưa tính rau" + (ex ? " và " + ex.name : "") + "." + (/catfish/.test(nk) ? " Cá thịt trắng được ước tính theo cá da trơn." : "");
+    } else if (t === "family") {
+      r = findBy(FAMILY, id); if (!r) return null;
+      out.title = r.name; out.iron = !!r.iron; out.weekly = !!r.weekly; out.pkey = id;
+      out.texture = TEXTURE.chao12;
+      if (r.allergen) out.allergens.push(r.allergen);
+      out.svg = Art.bowl(id, "#f4efe4", r.top, { chunky: true });
+      out.ing = r.ing(P).concat(["Thành phẩm: " + P.vol]);
+      out.steps = ["Rửa tay, rửa sạch dụng cụ; dao thớt riêng cho đồ sống và chín."].concat(r.steps, ["Lấy phần của bé ra trước khi nêm cho cả nhà. Để nguội vừa ăn."]);
+      if (r.weekly) out.notes.push("Gan rất giàu sắt và vitamin A; ứng dụng chỉ xếp gan khoảng 1 lần mỗi tuần.");
+      var spec = FAMILY_NUTR[id];
+      if (spec) {
+        var t2 = { kcal: 0, prot: 0, fe: 0 };
+        addN(t2, "rice", mid(P.grain));
+        spec.forEach(function (k) { addN(t2, k, k === "egg" ? NUTR.egg.unit : k === "tofu" ? mid(P.tofu) : mid(P.meat)); });
+        addN(t2, "oil", mid(P.oil) * NUTR.oil.density);
+        out.nutr = t2;
+        out.nutrNote = "Tính từ gạo, phần đạm chính và dầu ăn; chưa tính rau, canh và gia vị.";
+      } else out.nutrNote = "Chưa có số liệu cho món này trong bảng thành phần thực phẩm ứng dụng dùng.";
+    } else if (t === "finger" || t === "feeder") {
+      r = t === "feeder" ? FEEDER : findBy(FINGERS, id); if (!r) return null;
       out.title = r.name; out.iron = !!r.iron;
       if (r.allergen) out.allergens.push(r.allergen);
       out.svg = Art.plate(id, r.color, r.shape);
-      out.ing.push("Vài que hoặc miếng để bé tự cầm; bé ăn bao nhiêu là tùy bé, không ép.");
+      out.ing.push(t === "feeder" ? "Một túi nhai sạch; vài miếng trái cây chín mềm." : "Vài que hoặc miếng để bé tự cầm; bé ăn bao nhiêu là tùy bé, không ép.");
       out.steps.push("Rửa tay, rửa sạch thực phẩm.");
       out.steps.push(r.prep);
-      out.steps.push(m < 9
-        ? "Cắt que cỡ ngón tay người lớn (cỡ củ cà rốt baby nhỏ) để bé nắm cả bàn tay. Không cắt khoanh tròn."
-        : "Bé đã biết nhón bằng hai ngón: cắt miếng nhỏ mềm, hoặc giữ dạng que nếu bé thích cầm.");
-      out.steps.push("Kiểm tra độ mềm: ấn nhẹ giữa ngón cái và ngón trỏ thấy nát dễ (bé nghiền được bằng lợi).");
-      out.steps.push("Để nguội, bày ra khay ghế ăn cho bé tự cầm, tự đưa vào miệng.");
+      if (t === "finger") {
+        out.steps.push(m < 9
+          ? "Cắt que cỡ ngón tay người lớn (cỡ củ cà rốt baby nhỏ) để bé nắm cả bàn tay. Không cắt khoanh tròn."
+          : "Bé đã biết nhón bằng hai ngón: cắt miếng nhỏ mềm, hoặc giữ dạng que nếu bé thích cầm.");
+        out.steps.push("Kiểm tra độ mềm: ấn nhẹ giữa ngón cái và ngón trỏ thấy nát dễ (bé nghiền được bằng lợi).");
+        out.steps.push("Để nguội, bày ra khay ghế ăn cho bé tự cầm, tự đưa vào miệng.");
+      } else {
+        out.notes.push("Túi nhai chỉ là một cách cho bé làm quen vị. Bé không tập nhai và nuốt miếng thức ăn thật, và chưa có bằng chứng túi nhai giúp giảm hóc. Nên dùng thỉnh thoảng, không thay món tự cầm hay bột, cháo.");
+      }
       out.notes.push("Bé ngồi thẳng trên ghế ăn có đai; luôn có người lớn ngồi cạnh trông.");
-    } else if (type === "snack") {
+    } else if (t === "snack") {
       r = findBy(SNACKS, id); if (!r) return null;
       out.title = r.name; out.svg = Art.plate(id, r.color, r.shape);
       if (r.allergen) out.allergens.push(r.allergen);
       out.ing.push("Lượng nhỏ, tùy bé.");
       out.steps.push(r.prep);
       out.steps.push("Cho bé tự cầm hoặc xúc; ngồi ăn tại ghế, có người lớn trông.");
-    } else if (type === "family") {
-      r = findBy(FAMILY, id); if (!r) return null;
-      out.title = r.name; out.iron = !!r.iron; out.weekly = !!r.weekly;
-      if (r.allergen) out.allergens.push(r.allergen);
-      out.svg = Art.bowl(id, "#f4efe4", r.top, { chunky: true });
-      out.ing = r.ing(P).concat(["Thành phẩm: " + P.vol]);
-      out.steps = ["Rửa tay, rửa sạch dụng cụ; dao thớt riêng cho đồ sống và chín."].concat(r.steps, ["Lấy phần của bé ra trước khi nêm cho cả nhà. Để nguội vừa ăn."]);
-      if (r.weekly) out.notes.push("Gan rất giàu sắt và vitamin A; ứng dụng chỉ xếp gan khoảng 1 lần mỗi tuần.");
+    } else if (t === "mom") {
+      r = momFind(id); if (!r) return null;
+      out.title = r.name; out.tags = r.tags; out.weekly = !!r.weekly;
+      out.svg = r.shape ? Art.plate(id, r.color, r.shape) : Art.bowl(id, Art.mix("#f4efe4", r.color, 0.25), r.top || [r.color], { chunky: true });
+      out.ing = r.ing.slice(); out.steps = r.steps.slice();
+      out.nutrNote = "Chưa tính số liệu dinh dưỡng cho từng món của mẹ; xem nhu cầu cả ngày ở đầu mục Mẹ.";
     }
     out.allergens.forEach(function (a) {
       out.notes.push("Có " + a + ": " + (ALLERGEN_NOTE[a] || ALLERGEN_NOTE["default"]).replace("{EM}", emNum() + (state.profile.country === "vn" ? " (Việt Nam)" : " (Singapore)")));
     });
     return out;
   }
+  function momFind(id) { return findBy(MOM.sang, id) || findBy(MOM.chinh, id) || findBy(MOM.phu, id); }
 
-  // ---------- Thực đơn 30 ngày ----------
+  // ---------- Lập thực đơn ----------
   function addDays(dateStr, n) {
     var d = parseDate(dateStr); d.setDate(d.getDate() + n);
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  function generatePlan(start) {
-    var days = [], mi = 0, fi = 0, si = 0, famI = 0, lastWeekly = -99;
-    for (var k = 0; k < 30; k++) {
-      var date = addDays(start, k), m = ageMonthsAt(date);
-      var mp = mealPlanFor(m == null ? 0 : m), meals = [], usedP = {}, snacks = [];
-      for (var j = 0; j < mp.meals; j++) {
-        var main = null, type = "main";
-        var useFamily = m >= 12 && (j % 2 === 0);
-        for (var tries = 0; tries < 40 && !main; tries++) {
-          if (useFamily) {
-            var f = FAMILY[famI % FAMILY.length]; famI++;
-            if (f.weekly && k - lastWeekly < 7) continue;
-            main = f.id; type = "family"; if (f.weekly) lastWeekly = k;
-          } else {
-            var r = MAINS[mi % MAINS.length]; mi++;
-            var pr = PROTEINS[r.p];
-            if (usedP[r.p]) continue;
-            if (pr.weekly && k - lastWeekly < 7) continue;
-            main = r.id; usedP[r.p] = 1; if (pr.weekly) lastWeekly = k;
-          }
-        }
-        var finger = null;
-        for (var t2 = 0; t2 < 40 && !finger; t2++) {
-          var fg = FINGERS[fi % FINGERS.length]; fi++;
-          if (fg.minAge && m < fg.minAge) continue;
-          finger = fg.id;
-        }
-        meals.push({ type: type, main: main, finger: finger, time: mp.times[j], done: false });
+  // Món đã chọn, hoặc cả hai lựa chọn nếu chưa chọn
+  function slotIds(slot) { return slot.c == null ? slot.opts.map(function (o) { return o.id; }) : [slot.opts[slot.c].id]; }
+  function dayIds(day) {
+    var ids = [];
+    (day.meals || []).forEach(function (ml) { ids = ids.concat(slotIds(ml.main), slotIds(ml.side)); });
+    (day.snacks || []).forEach(function (s) { ids = ids.concat(slotIds(s)); });
+    return ids;
+  }
+  function dayHasChoice(day) {
+    return (day.meals || []).some(function (ml) { return ml.main.c != null || ml.side.c != null; }) || (day.snacks || []).some(function (s) { return s.c != null; });
+  }
+  function isWeekly(o) { return (o.t === "main" && PROTEINS[findBy(MAINS, o.id).p].weekly) || (o.t === "family" && findBy(FAMILY, o.id).weekly) || (o.t === "mom" && momFind(o.id).weekly); }
+  var FAMILY_P = { "f-ca-kho": "caloc", "f-rau-ngot": "trung", "f-ga-bongcai": "ga", "f-dauphu-ca": "dauphu", "f-bun-ga": "ga", "f-tom-rim": "tom", "f-trung-thit": "trung", "f-nui-bo": "bo", "f-gan": "gan", "f-ca-hoi": "cahoi" };
+  function pOf(o) { return o.t === "main" ? findBy(MAINS, o.id).p : o.t === "family" ? (FAMILY_P[o.id] || o.id) : o.id; }
+  function isIron(o) { return o.t === "main" ? !!PROTEINS[findBy(MAINS, o.id).p].iron : o.t === "family" ? !!findBy(FAMILY, o.id).iron : false; }
+
+  // Chọn 2 lựa chọn khác nhau từ danh sách, tránh món gần đây
+  function pickTwo(cands, avoid, usedP, weeklyOk, k, preferIron) {
+    var n = cands.length, start = (k * 5) % n, list = [];
+    for (var i = 0; i < n; i++) list.push(cands[(start + i) % n]);
+    function ok(o, strict) {
+      if (isWeekly(o) && !weeklyOk) return false;
+      if (strict && (avoid.indexOf(o.id) >= 0 || avoid.indexOf("p:" + pOf(o)) >= 0)) return false;
+      if (usedP && usedP.indexOf(pOf(o)) >= 0) return false;
+      return true;
+    }
+    var a = null, b = null;
+    for (var pass = 0; pass < 2 && !a; pass++) {
+      for (var j = 0; j < list.length && !a; j++) if (ok(list[j], pass === 0) && (!preferIron || isIron(list[j]))) a = list[j];
+      if (!a) for (j = 0; j < list.length && !a; j++) if (ok(list[j], pass === 0)) a = list[j];
+    }
+    for (pass = 0; pass < 2 && !b; pass++) {
+      for (j = 0; j < list.length && !b; j++) {
+        var o = list[j];
+        if (o.id === a.id || (usedP && pOf(o) === pOf(a))) continue;
+        if (isWeekly(o) && isWeekly(a)) continue;
+        if (ok(o, pass === 0)) b = o;
       }
-      for (var s = 0; s < mp.snacks; s++) { snacks.push(SNACKS[si % SNACKS.length].id); si++; }
-      days.push({ date: date, meals: meals, snacks: snacks, snackTimes: mp.snackTimes });
     }
-    return { start: start, created: todayStr(), days: days };
-  }
-  function ensurePlan() {
-    var t = todayStr();
-    if (!state.plan || !state.plan.days || !state.plan.days.length || state.plan.days[state.plan.days.length - 1].date < t) {
-      state.plan = generatePlan(t); save();
-    }
-  }
-  function planDay(dateStr) {
-    if (!state.plan) return null;
-    for (var i = 0; i < state.plan.days.length; i++) if (state.plan.days[i].date === dateStr) return state.plan.days[i];
-    return null;
+    return [a, b || list[(list.indexOf(a) + 1) % n]];
   }
 
-  function mealRowHtml(day, j, m) {
-    var ml = day.meals[j];
-    var a = recipe(ml.type, ml.main, m), b = ml.finger ? recipe("finger", ml.finger, m) : null;
-    if (!a) return "";
-    return '<div class="mealrow' + (ml.done ? " done" : "") + '">' +
-      '<div class="mhead"><span class="mt">Bữa ' + (j + 1) + (ml.time ? " · " + ml.time : "") + '</span>' +
-      '<button class="tick" data-done="' + day.date + "|" + j + '" aria-label="Đánh dấu đã ăn">' + (ml.done ? "✓ Đã ăn" : "Đã ăn?") + "</button></div>" +
-      '<button class="dish" data-open="' + ml.type + "|" + ml.main + "|" + day.date + "|" + j + '|main">' +
-      '<span class="thumb">' + a.svg + '</span><span><b>' + esc(a.title) + "</b>" +
-      '<span class="small muted">Đút thìa' + (a.iron ? " · giàu sắt" : "") + (a.allergens.length ? " · có " + esc(a.allergens.join(", ")) : "") + "</span></span></button>" +
-      (b ? '<button class="dish" data-open="finger|' + ml.finger + "|" + day.date + "|" + j + '|finger">' +
-        '<span class="thumb">' + b.svg + '</span><span><b>' + esc(b.title) + '</b><span class="small muted">Bé tự cầm ăn' + (b.allergens.length ? " · có " + esc(b.allergens.join(", ")) : "") + "</span></span></button>" : "") +
-      "</div>";
+  function buildBabyDay(date, k, prevDays) {
+    var m = ageMonthsAt(date); if (m == null) m = 0;
+    var mp = mealPlanFor(m), day = { date: date, meals: [], snacks: [] };
+    var avoid = [];
+    prevDays.slice(-2).forEach(function (d) { avoid = avoid.concat(dayIds(d)); });
+    // Đạm của món đã chọn hôm trước: hôm nay ưu tiên loại đạm khác
+    prevDays.slice(-1).forEach(function (d) { d.meals.forEach(function (ml) { if (ml.main.c != null) avoid.push("p:" + pOf(ml.main.opts[ml.main.c])); }); });
+    var weeklyOk = !prevDays.slice(-6).some(function (d) { return dayIds(d).some(function (id) { return id === "gan-carot" || id === "f-gan"; }); });
+    var usedP = [];
+    var mains = MAINS.map(function (r) { return { t: "main", id: r.id }; });
+    var fams = FAMILY.map(function (r) { return { t: "family", id: r.id }; });
+    var fingers = FINGERS.filter(function (f) { return !f.minAge || m >= f.minAge; }).map(function (r) { return { t: "finger", id: r.id }; });
+    for (var j = 0; j < mp.meals; j++) {
+      var pool = m >= 12 ? (j % 2 === 0 ? fams.concat(mains) : mains.concat(fams)) : mains;
+      var two = pickTwo(pool, avoid, usedP, weeklyOk, k * 3 + j, true);
+      two.forEach(function (o) { usedP.push(pOf(o)); if (isWeekly(o)) weeklyOk = false; });
+      var opts = two.map(function (o, i) {
+        var c = { t: o.t, id: o.id };
+        if (o.t === "main" && m < 9) c.base = ((k + j + i) % 2 === 0) ? "bot" : "chao";
+        return c;
+      });
+      var side = pickTwo(fingers, avoid, null, true, k * 2 + j * 3, false).map(function (o) { return { t: "finger", id: o.id }; });
+      if (m < 9 && (k + j) % 5 === 4) side[1] = { t: "feeder", id: FEEDER.id };
+      day.meals.push({ time: mp.times[j], main: { opts: opts, c: null }, side: { opts: side, c: null }, done: false });
+    }
+    var snacks = SNACKS.map(function (r) { return { t: "snack", id: r.id }; });
+    for (var s = 0; s < mp.snacks; s++) {
+      day.snacks.push({ time: mp.snackTimes[s], opts: pickTwo(snacks, avoid, null, true, k * 2 + s * 3, false).map(function (o) { return { t: "snack", id: o.id }; }), c: null });
+    }
+    return day;
   }
-  function snackRowHtml(day, m) {
-    return day.snacks.map(function (id, i) {
-      var r = recipe("snack", id, m);
-      return '<button class="dish snack" data-open="snack|' + id + "|" + day.date + "|" + i + '|snack"><span class="thumb">' + r.svg +
-        '</span><span><b>Bữa phụ: ' + esc(r.title) + '</b><span class="small muted">' + esc(day.snackTimes[i] || "") + "</span></span></button>";
+  function generatePlan(start) {
+    var days = [];
+    for (var k = 0; k < 30; k++) days.push(buildBabyDay(addDays(start, k), k, days));
+    return { v: 2, start: start, days: days };
+  }
+  function regenAfter(plan, idx, builder) {
+    for (var i = idx + 1; i < plan.days.length; i++) {
+      if (dayHasChoiceAny(plan.days[i])) continue;
+      plan.days[i] = builder(plan.days[i].date, i, plan.days.slice(0, i));
+    }
+  }
+  function dayHasChoiceAny(d) { return d.mom ? d.mom.some(function (s) { return s.c != null; }) : dayHasChoice(d); }
+
+  // Mẹ
+  function buildMomDay(date, k, prevDays) {
+    var avoid = [];
+    prevDays.slice(-2).forEach(function (d) { d.mom.forEach(function (s) { avoid = avoid.concat(slotIds(s)); }); });
+    var weeklyOk = !prevDays.slice(-6).some(function (d) { return d.mom.some(function (s) { return slotIds(s).indexOf("m-gan-xao") >= 0; }); });
+    var used = [];
+    var day = { date: date, mom: [] };
+    MOM_SLOTS.forEach(function (sl, j) {
+      var pool = MOM[sl[0]].filter(function (r) { return used.indexOf(r.id) < 0; }).map(function (r) { return { t: "mom", id: r.id }; });
+      var two = pickTwo(pool, avoid, null, weeklyOk, k * 3 + j * 2, false);
+      two.forEach(function (o) { used.push(o.id); if (isWeekly(o)) weeklyOk = false; });
+      day.mom.push({ slot: j, opts: two.map(function (o) { return { t: "mom", id: o.id }; }), c: null });
+    });
+    return day;
+  }
+  function generateMom(start) {
+    var days = [];
+    for (var k = 0; k < 30; k++) days.push(buildMomDay(addDays(start, k), k, days));
+    return { start: start, days: days };
+  }
+
+  function validPlan(p) { return p && p.v === 2 && Array.isArray(p.days) && p.days.length; }
+  function ensurePlan() {
+    var t = todayStr();
+    if (!validPlan(state.plan) || state.plan.days[state.plan.days.length - 1].date < t) { state.plan = generatePlan(t); save(); }
+    if (!state.momPlan || !state.momPlan.days || state.momPlan.days[state.momPlan.days.length - 1].date < t) { state.momPlan = generateMom(t); save(); }
+  }
+  function findDay(plan, dateStr) {
+    if (!plan) return -1;
+    for (var i = 0; i < plan.days.length; i++) if (plan.days[i].date === dateStr) return i;
+    return -1;
+  }
+
+  // Lịch sử 30 ngày
+  function recordHistory(date) {
+    state.history = state.history || {};
+    var bi = findDay(state.plan, date), mi = findDay(state.momPlan, date), h = { baby: [], mom: [] };
+    if (bi >= 0) {
+      var d = state.plan.days[bi], m = ageMonthsAt(date);
+      d.meals.forEach(function (ml) {
+        [ml.main, ml.side].forEach(function (s) { if (s.c != null) { var r = recipe(s.opts[s.c], m); if (r) h.baby.push(r.title); } });
+      });
+      d.snacks.forEach(function (s) { if (s.c != null) { var r = recipe(s.opts[s.c], m); if (r) h.baby.push(r.title); } });
+    }
+    if (mi >= 0) state.momPlan.days[mi].mom.forEach(function (s) { if (s.c != null) h.mom.push(momFind(s.opts[s.c].id).name); });
+    if (h.baby.length || h.mom.length) state.history[date] = h; else delete state.history[date];
+    var cut = addDays(todayStr(), -30);
+    Object.keys(state.history).forEach(function (k) { if (k < cut) delete state.history[k]; });
+  }
+
+  // ---------- Hiển thị lựa chọn ----------
+  function optCard(o, m, sel, path, idx) {
+    var r = recipe(o, m); if (!r) return "";
+    var chosen = sel === idx;
+    var info = r.nutr ? '<span class="small muted">' + Math.round(r.nutr.kcal) + " kcal · " + num(r.nutr.fe, 1) + " mg sắt</span>" :
+      (r.tags ? '<span class="small muted">' + esc(r.tags.join(", ")) + "</span>" : "");
+    return '<div class="opt' + (chosen ? " chosen" : sel != null ? " other" : "") + '">' +
+      '<button class="optpic" data-open="' + path + "|" + idx + '" aria-label="Xem cách làm ' + esc(r.title) + '">' + r.svg + '<span class="ab">' + (idx === 0 ? "A" : "B") + "</span></button>" +
+      '<div class="optname">' + esc(r.title) + "</div>" + info +
+      (r.iron ? '<span class="tag ok">giàu sắt</span>' : "") +
+      '<button class="pick" data-pick="' + path + "|" + idx + '">' + (chosen ? "✓ Đã chọn" : "Chọn") + "</button></div>";
+  }
+  function slotHtml(title, hint, slot, m, path) {
+    return '<div class="slot"><div class="slothead"><b>' + title + "</b> " + '<span class="small muted">' + hint + "</span></div>" +
+      '<div class="opts">' + slot.opts.map(function (o, i) { return optCard(o, m, slot.c, path, i); }).join('<div class="or">hoặc</div>') + "</div></div>";
+  }
+  function dayTotals(day, m) {
+    var tot = { kcal: 0, prot: 0, fe: 0 }, any = false, missing = false;
+    day.meals.forEach(function (ml) {
+      if (ml.main.c == null) return;
+      var r = recipe(ml.main.opts[ml.main.c], m);
+      if (r && r.nutr) { any = true; tot.kcal += r.nutr.kcal; tot.prot += r.nutr.prot; tot.fe += r.nutr.fe; } else missing = true;
+    });
+    return any ? { tot: tot, missing: missing } : null;
+  }
+  function babyDayHtml(di) {
+    var day = state.plan.days[di], m = ageMonthsAt(day.date), P = PORTION[portionKey(m)];
+    var path = "b|" + di;
+    if (!day.meals.length) return "<p>Chưa đến tuổi ăn dặm: chỉ bú mẹ.</p>";
+    var nd = needsFor(m), dt = dayTotals(day, m);
+    var head = '<div class="dayinfo"><div><span class="big">' + day.meals.length + "</span> bữa ăn dặm" + (day.snacks.length ? " + " + day.snacks.length + " bữa phụ" : "") +
+      ' <span class="small muted">· bé ' + ageText(day.date) + "</span></div>" +
+      '<div class="small">Mỗi bữa: ' + P.vol + ". Bú mẹ theo nhu cầu" + (m < 12 ? ", cho bú sau bữa ăn dặm." : ".") + ref("moh") + "</div>" +
+      '<div class="small">Mỗi bữa chọn <b>1 món chính</b> (A hoặc B) và <b>1 món tập tự cầm</b> (A hoặc B). Món tự cầm chỉ là vài que nhỏ ăn kèm trong cùng bữa, không phải bữa riêng.</div>' +
+      '<div class="needs small"><b>Nhu cầu mỗi ngày:</b> năng lượng từ ăn dặm khoảng ' + nd.kcal + " kcal" + ref("whopaho") + "; sắt " + nd.fe + " mg (tính cả sữa mẹ và thức ăn)" + ref("nihfe") + "." +
+      (m < 7 ? "<br>Mốc năng lượng áp dụng cho cả giai đoạn 6–8 tháng; tháng đầu bé ăn ít và sữa mẹ vẫn là nguồn chính" + ref("moh") + "." : "") +
+      "<br>Theo WHO/PAHO, thức ăn ăn dặm thông thường khó đáp ứng đủ lượng sắt khuyến nghị" + ref("whopaho") + ". Bạn có thể hỏi bác sĩ nhi về nguồn sắt cho bé.";
+    if (dt) head += "<br><b>Các món chính đã chọn:</b> " + fmtN(dt.tot) + ref("matvare") + (dt.missing ? " (có món chưa có số liệu)" : "") + ".";
+    head += "</div></div>";
+    var html = head;
+    day.meals.forEach(function (ml, j) {
+      html += '<div class="mealblock' + (ml.done ? " done" : "") + '"><div class="mhead"><span class="mt">Bữa ' + (j + 1) + (ml.time ? " · " + ml.time : "") + "</span>" +
+        '<button class="tick" data-done="' + di + "|" + j + '">' + (ml.done ? "✓ Đã ăn" : "Đã ăn?") + "</button></div>" +
+        slotHtml("Món chính", "chọn A hoặc B" + (m < 9 ? " (bột hoặc cháo)" : ""), ml.main, m, path + "|m" + j) +
+        slotHtml("Tập tự cầm ăn", "chọn A hoặc B, ăn kèm trong bữa", ml.side, m, path + "|s" + j) + "</div>";
+    });
+    day.snacks.forEach(function (s, j) {
+      html += '<div class="mealblock">' + slotHtml("Bữa phụ" + (s.time ? " · " + s.time : ""), "chọn A hoặc B", s, m, path + "|n" + j) + "</div>";
+    });
+    return html;
+  }
+  function momDayHtml(di) {
+    var day = state.momPlan.days[di];
+    return day.mom.map(function (s, j) {
+      var sl = MOM_SLOTS[s.slot];
+      return '<div class="mealblock">' + slotHtml(sl[1] + " · " + sl[2], "chọn A hoặc B", s, 0, "m|" + di + "|x" + j) + "</div>";
     }).join("");
   }
-  function dayHtml(day, isToday) {
-    var m = ageMonthsAt(day.date), d = parseDate(day.date);
-    var P = PORTION[portionKey(m)];
-    var head = '<div class="dayhead"><div><b>' + DAY_NAMES[weekdayIndex(d)] + ", " + fmtDate(day.date) + "</b>" + (isToday ? ' <span class="tag ok">Hôm nay</span>' : "") +
-      '<div class="small muted">Bé ' + ageText(day.date) + "</div></div>" +
-      '<div class="count"><span class="big">' + day.meals.length + '</span> bữa' + (day.snacks.length ? "<br><span class=\"small\">+ " + day.snacks.length + " phụ</span>" : "") + "</div></div>";
-    if (!day.meals.length) return '<div class="card day">' + head + "<p>Chưa đến tuổi ăn dặm: chỉ bú mẹ.</p></div>";
-    return '<div class="card day' + (isToday ? " today" : "") + '" id="d-' + day.date + '">' + head +
-      '<p class="small">Mỗi bữa: ' + P.vol + ". Bú mẹ theo nhu cầu" + (m < 12 ? ", cho bú sau bữa ăn dặm." : ".") + "</p>" +
-      day.meals.map(function (_, j) { return mealRowHtml(day, j, m); }).join("") + snackRowHtml(day, m) + "</div>";
+  function getSlot(path) {
+    // path: b|di|m0 / b|di|s0 / b|di|n0 / m|di|x0
+    var a = path.split("|"), plan = a[0] === "b" ? state.plan : state.momPlan, day = plan.days[+a[1]], kind = a[2][0], j = +a[2].slice(1);
+    var slot = a[0] === "m" ? day.mom[j] : kind === "m" ? day.meals[j].main : kind === "s" ? day.meals[j].side : day.snacks[j];
+    return { plan: plan, di: +a[1], day: day, slot: slot, who: a[0] };
+  }
+
+  function dateStrip(plan, sel, attr) {
+    var t = todayStr();
+    return '<div class="strip">' + plan.days.map(function (d, i) {
+      var dd = parseDate(d.date);
+      return '<button ' + attr + '="' + i + '" class="' + (i === sel ? "on" : "") + (d.date === t ? " today" : "") + '"><span class="small">' + DAY_SHORT[weekdayIndex(dd)] + "</span><b>" + dd.getDate() + "/" + (dd.getMonth() + 1) + "</b>" + (dayHasChoiceAny(d) ? '<span class="dot"></span>' : "") + "</button>";
+    }).join("") + "</div>";
+  }
+  function historyHtml(which) {
+    var h = state.history || {}, keys = Object.keys(h).filter(function (k) { return (h[k][which] || []).length; }).sort().reverse();
+    if (!keys.length) return '<p class="muted small">Chưa có món nào được chọn. Món bạn chọn sẽ lưu ở đây trong 30 ngày.</p>';
+    return "<ul class=\"hist\">" + keys.map(function (k) {
+      return "<li><b>" + DAY_NAMES[weekdayIndex(parseDate(k))] + ", " + fmtDate(k) + ":</b> " + h[k][which].map(esc).join("; ") + "</li>";
+    }).join("") + "</ul>";
   }
 
   // ---------- Hôm nay ----------
@@ -301,12 +496,12 @@
     var st = stageFor(m), mp = mealPlanFor(m);
     var over = m >= 24 ? '<p class="small muted">Bé đã qua 24 tháng; nội dung trong ứng dụng dành cho 0–24 tháng.</p>' : "";
     $("todayStage").innerHTML = "<h2>Giai đoạn " + st.name + "</h2>" + over +
-      '<div class="kv"><b>Hôm nay</b>' + (mp.meals ? mp.meals + " bữa ăn dặm" + (mp.snacks ? " và " + mp.snacks + " bữa phụ" : "") + ", lượng mỗi bữa " + PORTION[portionKey(m)].vol : "Chỉ bú mẹ") + "</div>" +
+      '<div class="kv"><b>Hôm nay</b>' + (mp.meals ? mp.meals + " bữa ăn dặm" + (mp.snacks ? " và " + mp.snacks + " bữa phụ" : "") + ", lượng mỗi bữa " + PORTION[portionKey(m)].vol : "Chỉ bú mẹ") + ref("moh") + "</div>" +
       '<div class="kv"><b>Độ đặc</b>' + st.texture + "</div>" +
       '<button class="btn" data-go="food" data-fv="guide">Xem hướng dẫn ăn dặm</button>';
-    var day = planDay(todayStr());
-    $("todayMenuTitle").textContent = "Thực đơn hôm nay";
-    $("todayMenu").innerHTML = day ? (day.meals.length ? day.meals.map(function (_, j) { return mealRowHtml(day, j, m); }).join("") + snackRowHtml(day, m) : "<p>Chưa đến tuổi ăn dặm: chỉ bú mẹ.</p>") : "<p>Chưa có thực đơn.</p>";
+    var di = findDay(state.plan, todayStr());
+    $("todayMenuTitle").textContent = "Thực đơn hôm nay của bé";
+    $("todayMenu").innerHTML = di >= 0 ? babyDayHtml(di) : "<p>Chưa có thực đơn.</p>";
 
     var last = sortedEntries().slice(-1)[0];
     if (!last) {
@@ -323,35 +518,38 @@
   }
 
   // ---------- Ăn dặm ----------
-  var fview = "plan", selStage = null, libAge = null, libType = "main";
+  var fview = "plan", selStage = null, libAge = null, libType = "main", libBase = "chao", selDayB = null, selDayM = null;
   var LIB_AGES = [["6", 6.3, "6 tháng"], ["78", 7.5, "7–8 tháng"], ["911", 10, "9–11 tháng"], ["1218", 15, "12–18 tháng"], ["1923", 21, "19–24 tháng"]];
-  var LIB_TYPES = [["main", "Đút thìa"], ["finger", "Bé tự cầm"], ["snack", "Bữa phụ"], ["family", "Cơm gia đình"]];
+  var LIB_TYPES = [["main", "Bột, cháo"], ["finger", "Bé tự cầm"], ["snack", "Bữa phụ"], ["family", "Cơm gia đình"]];
 
   function renderFood() {
     document.querySelectorAll("#foodSeg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-fview") === fview); });
-    ["plan", "lib", "guide"].forEach(function (v) { $("fv-" + v).hidden = v !== fview; });
-    var m = ageMonthsAt(todayStr()) || 0;
-    // Thực đơn
-    var t = todayStr(), p = state.plan;
-    $("planHead").innerHTML = "<h2>Thực đơn 30 ngày</h2>" +
-      '<p class="small">Từ ' + fmtDate(p.days[0].date) + " đến " + fmtDate(p.days[p.days.length - 1].date) +
-      ". Số bữa theo tuổi của bé từng ngày (Bộ Y tế): 6 tháng 1 bữa, 7–8 tháng 2 bữa, 9–11 tháng 3 bữa, 12–24 tháng 3 bữa và 2 bữa phụ. Chạm vào món để xem cách làm hoặc đổi món.</p>" +
-      '<button class="btn" id="btnNewPlan">Lập lại thực đơn từ hôm nay</button>' +
-      '<p class="muted small">Thực đơn được lưu trên điện thoại. Bé chưa ăn quen món nào thì cho thử món đó trước, từng món một.</p>';
-    $("planDays").innerHTML = p.days.map(function (d) { return dayHtml(d, d.date === t); }).join("");
-    // Món ăn
+    ["plan", "lib", "guide", "hist"].forEach(function (v) { $("fv-" + v).hidden = v !== fview; });
+    var m = ageMonthsAt(todayStr()) || 0, p = state.plan;
+    if (selDayB == null || selDayB >= p.days.length) selDayB = Math.max(0, findDay(p, todayStr()));
+    var d = p.days[selDayB];
+    $("planHead").innerHTML = "<h2>Thực đơn 30 ngày của bé</h2>" +
+      '<p class="small">Mỗi ngày có 2 lựa chọn cho mỗi món. Bấm "Chọn" để chọn món; các ngày sau (chưa chọn món) tự đổi để tránh trùng và vẫn có món giàu sắt. Bấm vào hình để xem cách làm.</p>' +
+      dateStrip(p, selDayB, "data-bday") +
+      '<h3 class="dayttl">' + DAY_NAMES[weekdayIndex(parseDate(d.date))] + ", " + fmtDate(d.date) + "</h3>";
+    $("planDays").innerHTML = '<div class="card">' + babyDayHtml(selDayB) + "</div>" +
+      '<div class="card"><button class="btn" id="btnNewPlan">Lập lại thực đơn từ hôm nay</button><p class="muted small">Thực đơn và món đã chọn được lưu trên điện thoại.</p></div>';
+    // Thư viện
     if (!libAge) libAge = portionKey(m);
     $("libAge").innerHTML = LIB_AGES.map(function (a) { return '<button data-libage="' + a[0] + '" class="' + (a[0] === libAge ? "on" : "") + '">' + a[2] + "</button>"; }).join("");
     $("libType").innerHTML = LIB_TYPES.map(function (a) { return '<button data-libtype="' + a[0] + '" class="' + (a[0] === libType ? "on" : "") + '">' + a[1] + "</button>"; }).join("");
     var am = LIB_AGES.filter(function (a) { return a[0] === libAge; })[0][1];
-    var list = libType === "main" ? MAINS : libType === "finger" ? FINGERS : libType === "snack" ? SNACKS : FAMILY;
+    $("libBase").innerHTML = libType === "main" && am < 9 ? ["bot", "chao"].map(function (b) { return '<button data-libbase="' + b + '" class="' + (b === libBase ? "on" : "") + '">' + (b === "bot" ? "Nấu dạng bột" : "Nấu dạng cháo") + "</button>"; }).join("") : "";
     var html;
     if ((libType === "snack" && am < 9) || (libType === "family" && am < 12)) {
       html = '<p class="card small">' + (libType === "snack" ? "Dưới 9 tháng bé chưa cần bữa phụ." : "Cơm gia đình dành cho bé từ 12 tháng.") + "</p>";
     } else {
+      var list = libType === "main" ? MAINS : libType === "finger" ? FINGERS.concat(am < 9 ? [FEEDER] : []) : libType === "snack" ? SNACKS : FAMILY;
       html = list.filter(function (r) { return !r.minAge || am >= r.minAge; }).map(function (r) {
-        var x = recipe(libType, r.id, am);
-        return '<button class="tile" data-open="' + libType + "|" + r.id + "|||lib|" + am + '"><span class="tart">' + x.svg + "</span><span>" + esc(x.title) + "</span></button>";
+        var o = { t: r === FEEDER ? "feeder" : libType, id: r.id, base: libBase };
+        var x = recipe(o, am);
+        return '<button class="tile" data-openlib="' + o.t + "|" + r.id + "|" + libBase + "|" + am + '"><span class="tart">' + x.svg + "</span><span>" + esc(x.title) + "</span>" +
+          (x.nutr ? '<span class="small muted">' + Math.round(x.nutr.kcal) + " kcal · " + num(x.nutr.fe, 1) + " mg sắt</span>" : "") + "</button>";
       }).join("");
     }
     $("libList").innerHTML = html;
@@ -361,59 +559,74 @@
       return '<button data-stage="' + s.id + '" class="' + (s.id === selStage ? "on" : "") + '">' + s.name + "</button>";
     }).join("");
     var st = STAGES.filter(function (s) { return s.id === selStage; })[0];
-    $("stageDetail").innerHTML = '<div class="card"><h2>' + st.name + "</h2>" + stageInfoHtml(st) + "</div>";
+    $("stageDetail").innerHTML = '<div class="card"><h2>' + st.name + "</h2>" + stageInfoHtml(st) + '<p class="small muted">Nguồn:' + ref("moh", "whoiycf") + "</p></div>";
+    // Lịch sử
+    $("histBaby").innerHTML = historyHtml("baby");
+  }
+
+  // ---------- Mẹ ----------
+  function renderMom() {
+    var p = state.momPlan;
+    if (selDayM == null || selDayM >= p.days.length) selDayM = Math.max(0, findDay(p, todayStr()));
+    var d = p.days[selDayM];
+    $("momNeeds").innerHTML =
+      "<h2>Mẹ cho con bú cần gì mỗi ngày?</h2><ul>" +
+      "<li><b>Năng lượng:</b> thêm khoảng 330–400 kcal" + ref("cdcmom") + " đến khoảng 500 kcal mỗi ngày" + ref("hpbmom", "ninmom") + " so với lúc không cho con bú.</li>" +
+      "<li><b>Đạm:</b> khoảng 73 g/ngày khi bé đã trên 6 tháng; đạm động vật nên chiếm ít nhất 30%" + ref("ninmom") + ".</li>" +
+      "<li><b>Canxi:</b> 1.300 mg/ngày (khoảng 6–7 đơn vị sữa; 1 đơn vị = 100 ml sữa, 15 g phô mai hoặc 1 hộp sữa chua 100 g)" + ref("ninmom") + ".</li>" +
+      "<li><b>Sắt:</b> 9 mg/ngày (phụ nữ 19–50 tuổi đang cho con bú)" + ref("nihfe") + ".</li>" +
+      "<li><b>I-ốt:</b> 290 µg/ngày" + ref("cdcmom") + ".</li>" +
+      "<li><b>Rau và trái cây:</b> ít nhất 400 g/ngày" + ref("ninmom") + ".</li>" +
+      "<li><b>Cá:</b> ăn cá ít nhất 3 lần/tuần" + ref("ninmom") + "; chọn cá ít thủy ngân như cá hồi, cá rô phi, cá basa, tôm, khoảng 2–3 bữa (225–340 g) mỗi tuần" + ref("cdcmom") + ". Tránh cá mập, cá kiếm, cá kình" + ref("hpbmom") + ".</li>" +
+      "<li><b>Nước:</b> 2–2,5 lít/ngày" + ref("ninmom") + " (HPB: ít nhất 1,5–2 lít" + ref("hpbmom") + ").</li>" +
+      "<li><b>Hạn chế:</b> cà phê, trà đặc (caffeine dưới 200 mg/ngày" + ref("hpbmom") + "; CDC: không quá 300 mg" + ref("cdcmom") + "); tránh rượu bia" + ref("hpbmom", "ninmom") + ".</li>" +
+      "<li>Chia 3–6 bữa/ngày, ăn đa dạng, không kiêng khem quá mức" + ref("ninmom") + ".</li></ul>";
+    $("momVit").innerHTML =
+      "<h2>Vitamin và chất bổ sung</h2><ul>" +
+      "<li>Chỉ ăn uống có thể chưa đủ vi chất cho mẹ cho con bú; bác sĩ sẽ quyết định cần bổ sung gì" + ref("cdcmom") + ".</li>" +
+      "<li>NHS khuyên mẹ cho con bú cân nhắc dùng vitamin D mỗi ngày" + ref("nhsvit") + ".</li>" +
+      "<li>Viện Dinh dưỡng: duy trì viên sắt hoặc đa vi chất ít nhất 1 tháng đầu sau sinh; sắt, kẽm, vitamin D bổ sung theo chỉ định của thầy thuốc" + ref("ninmom") + ".</li>" +
+      "<li>Mẹ ăn chay hoàn toàn: sữa mẹ có thể ít vitamin B12, cần hỏi bác sĩ về bổ sung" + ref("cdcmom") + ".</li>" +
+      "<li>Dùng thuốc (nhất là kháng sinh, nội tiết, thuốc thần kinh) chỉ khi có chỉ định" + ref("ninmom") + ".</li>" +
+      '</ul><p class="small muted">Ứng dụng không ghi liều. Hỏi bác sĩ hoặc dược sĩ trước khi dùng bất kỳ viên bổ sung nào.</p>';
+    $("momHead").innerHTML = "<h2>Thực đơn 30 ngày của mẹ</h2>" +
+      '<p class="small">Mỗi bữa có 2 lựa chọn A hoặc B. Bấm "Chọn" để lưu; các ngày sau tự đổi để tránh trùng. Bấm vào hình để xem nguyên liệu và cách làm.</p>' +
+      dateStrip(p, selDayM, "data-mday") + '<h3 class="dayttl">' + DAY_NAMES[weekdayIndex(parseDate(d.date))] + ", " + fmtDate(d.date) + "</h3>";
+    $("momDay").innerHTML = momDayHtml(selDayM);
+    $("histMom").innerHTML = historyHtml("mom");
   }
 
   // ---------- Bảng công thức ----------
   var sheetCtx = null;
-  function openRecipe(spec) {
-    // spec: type|id|date|mealIndex|slot[|age]
-    var a = spec.split("|"), type = a[0], id = a[1], date = a[2], j = a[3], slot = a[4];
-    var m = a[5] ? +a[5] : (date ? ageMonthsAt(date) : ageMonthsAt(todayStr()));
-    var r = recipe(type, id, m || 6);
+  function openRecipe(o, m, ctxLabel) {
+    var r = recipe(o, m || 6);
     if (!r) return;
-    sheetCtx = { type: type, id: id, date: date, j: j, slot: slot, m: m };
-    var canSwap = date && slot !== "lib";
     $("sheetBody").innerHTML = '<div class="hero">' + r.svg + "</div>" +
       '<h2 id="sheetTitle">' + esc(r.title) + "</h2>" +
-      '<p class="small muted">Lượng cho bé ' + (date ? ageText(date) : PORTION[portionKey(m)].label) + (r.iron ? " · giàu sắt" : "") + "</p>" +
+      (o.t === "mom" ? (r.tags ? '<p class="small muted">' + esc(r.tags.join(", ")) + "</p>" : "") : '<p class="small muted">' + esc(ctxLabel || "") + (r.iron ? " · giàu sắt" : "") + "</p>") +
+      (r.texture ? '<p class="small"><b>Độ đặc:</b> ' + esc(r.texture) + ref("moh") + "</p>" : "") +
+      (r.nutr ? '<div class="nutrbox"><b>Ước tính mỗi bữa:</b> ' + fmtN(r.nutr) + ref("matvare") + '<br><span class="small muted">' + esc(r.nutrNote) + "</span></div>" :
+        (r.nutrNote ? '<p class="small muted">' + esc(r.nutrNote) + "</p>" : "")) +
       "<h3>Nguyên liệu</h3><ul>" + r.ing.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       "<h3>Cách làm</h3><ol>" + r.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
       (r.notes.length ? '<div class="notebox">' + r.notes.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "") +
-      (canSwap ? '<button class="btn primary" id="btnSwap">Đổi món khác</button>' : "") +
-      '<p class="muted small">' + (type === "main" || type === "family" ? "Lượng theo Bảng 8, Hướng dẫn ăn bổ sung của Bộ Y tế; điều chỉnh theo sức ăn và sự phát triển của bé. " : "Cách chuẩn bị món tự cầm theo hướng dẫn của AAP về bé tự ăn. ") + "Hình minh họa được vẽ trong ứng dụng.</p>";
+      (o.t === "main" || o.t === "family" ? '<p class="muted small">Lượng theo Bảng 8, Hướng dẫn ăn bổ sung của Bộ Y tế' + ref("moh") + '; điều chỉnh theo sức ăn của bé. Hình minh họa được vẽ trong ứng dụng.</p>' :
+        o.t === "finger" ? '<p class="muted small">Cách chuẩn bị món tự cầm theo hướng dẫn của AAP' + ref("aapblw") + ". Hình minh họa được vẽ trong ứng dụng.</p>" :
+        o.t === "feeder" ? '<p class="muted small">Nguồn:' + ref("theurich") + ". Hình minh họa được vẽ trong ứng dụng.</p>" : '<p class="muted small">Hình minh họa được vẽ trong ứng dụng.</p>');
     $("sheet").hidden = false;
     document.body.classList.add("noscroll");
     $("sheetBody").parentNode.scrollTop = 0;
   }
-  function closeSheet() { $("sheet").hidden = true; document.body.classList.remove("noscroll"); sheetCtx = null; }
+  function closeSheet() { $("sheet").hidden = true; document.body.classList.remove("noscroll"); }
 
-  function swapCurrent() {
-    if (!sheetCtx) return;
-    var day = planDay(sheetCtx.date); if (!day) return;
-    var m = ageMonthsAt(sheetCtx.date), j = +sheetCtx.j, slot = sheetCtx.slot;
-    function nextOf(list, cur, ok) {
-      var i = 0; while (i < list.length && list[i].id !== cur) i++;
-      for (var k = 1; k <= list.length; k++) { var c = list[(i + k) % list.length]; if (ok(c)) return c.id; }
-      return cur;
-    }
-    if (slot === "snack") {
-      day.snacks[j] = nextOf(SNACKS, day.snacks[j], function () { return true; });
-      sheetCtx.id = day.snacks[j];
-    } else if (slot === "finger") {
-      var ml = day.meals[j];
-      ml.finger = nextOf(FINGERS, ml.finger, function (c) { return !c.minAge || m >= c.minAge; });
-      sheetCtx.id = ml.finger;
-    } else {
-      var ml2 = day.meals[j];
-      var others = day.meals.filter(function (_, k) { return k !== j && _.type === "main"; }).map(function (x) { var r = findBy(MAINS, x.main); return r && r.p; });
-      if (ml2.type === "family") ml2.main = nextOf(FAMILY, ml2.main, function (c) { return !c.weekly; });
-      else ml2.main = nextOf(MAINS, ml2.main, function (c) { return others.indexOf(c.p) < 0 && !PROTEINS[c.p].weekly; });
-      sheetCtx.id = ml2.main;
-    }
-    save(); renderToday(); renderFood();
-    openRecipe([sheetCtx.type === "family" || sheetCtx.type === "main" ? day.meals[j].type : sheetCtx.type, sheetCtx.id, sheetCtx.date, sheetCtx.j, slot].join("|"));
-    toast("Đã đổi món.");
+  function pickOption(path, idx) {
+    var g = getSlot(path);
+    g.slot.c = g.slot.c === idx ? null : idx;
+    if (g.who === "b") regenAfter(g.plan, g.di, buildBabyDay); else regenAfter(g.plan, g.di, buildMomDay);
+    recordHistory(g.day.date);
+    save();
+    renderToday(); renderFood(); renderMom();
+    toast(g.slot.c == null ? "Đã bỏ chọn." : "Đã chọn. Các ngày sau đã được cập nhật.");
   }
 
   // ---------- Tăng trưởng ----------
@@ -560,8 +773,8 @@
   function renderMore() {
     $("pName").value = state.profile.name || "";
     $("pDob").value = state.profile.dob || "";
-    $("sourceList").innerHTML = SOURCES.map(function (s) {
-      return '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + esc(s.name) + "</a></li>";
+    $("sourceList").innerHTML = SOURCES.map(function (s, i) {
+      return '<li id="src-' + (i + 1) + '"><a href="' + s.url + '" target="_blank" rel="noopener">' + esc(s.name) + "</a></li>";
     }).join("");
   }
 
@@ -573,14 +786,27 @@
     var entries = d.entries.filter(function (e) { return e && parseDate(e.date); }).map(function (e) {
       return { id: String(e.id || Math.random().toString(36).slice(2)), date: String(e.date), w: parseNum(e.w), l: parseNum(e.l), note: String(e.note || "").slice(0, 80) };
     });
-    var plan = null;
-    if (d.plan && Array.isArray(d.plan.days) && d.plan.days.every(function (x) { return x && parseDate(x.date) && Array.isArray(x.meals) && x.meals.every(function (ml) { return ml && (ml.type === "main" ? findBy(MAINS, ml.main) : findBy(FAMILY, ml.main)) && (!ml.finger || findBy(FINGERS, ml.finger)); }) && (x.snacks || []).every(function (id) { return findBy(SNACKS, id); }); })) {
-      plan = { start: String(d.plan.start), created: String(d.plan.created || ""), days: d.plan.days.map(function (x) {
-        return { date: String(x.date), meals: x.meals.map(function (ml) { return { type: ml.type === "family" ? "family" : "main", main: String(ml.main), finger: ml.finger ? String(ml.finger) : null, time: String(ml.time || ""), done: !!ml.done }; }),
-          snacks: (x.snacks || []).map(String), snackTimes: (x.snackTimes || []).map(String) };
-      }) };
+    function cleanPlan(pl, who) {
+      try {
+        if (!pl || !Array.isArray(pl.days) || !pl.days.length) return null;
+        var okOpt = function (o) { return o && typeof o.id === "string" && recipe({ t: String(o.t), id: o.id, base: o.base }, 10) && true; };
+        var okSlot = function (sl) { return sl && Array.isArray(sl.opts) && sl.opts.length === 2 && sl.opts.every(okOpt) && (sl.c == null || sl.c === 0 || sl.c === 1); };
+        var good = pl.days.every(function (d) {
+          if (!parseDate(d.date)) return false;
+          if (who === "m") return Array.isArray(d.mom) && d.mom.every(okSlot);
+          return Array.isArray(d.meals) && d.meals.every(function (ml) { return okSlot(ml.main) && okSlot(ml.side); }) && Array.isArray(d.snacks) && d.snacks.every(okSlot);
+        });
+        return good ? JSON.parse(JSON.stringify(pl)) : null;
+      } catch (e) { return null; }
     }
-    state = { profile: { name: String(d.profile.name || "").slice(0, 40), dob: parseDate(d.profile.dob) ? String(d.profile.dob) : DEFAULT_DOB, country: d.profile.country === "vn" ? "vn" : "sg" }, entries: entries, plan: plan };
+    var plan = cleanPlan(d.plan, "b"), momPlan = cleanPlan(d.momPlan, "m");
+    if (plan) plan.v = 2;
+    var history = {};
+    if (d.history && typeof d.history === "object") Object.keys(d.history).forEach(function (k) {
+      var h = d.history[k];
+      if (parseDate(k) && h) history[k] = { baby: (h.baby || []).map(String).slice(0, 20), mom: (h.mom || []).map(String).slice(0, 20) };
+    });
+    state = { profile: { name: String(d.profile.name || "").slice(0, 40), dob: parseDate(d.profile.dob) ? String(d.profile.dob) : DEFAULT_DOB, country: d.profile.country === "vn" ? "vn" : "sg" }, entries: entries, plan: plan, momPlan: momPlan, history: history };
     save();
     renderAll();
   }
@@ -593,12 +819,19 @@
     try { history.replaceState(null, "", "#" + tab); } catch (e) {}
   }
 
-  function renderAll() { ensurePlan(); renderEmergency(); renderHeader(); renderToday(); renderFood(); renderGrowth(); renderMore(); }
+  function renderAll() { ensurePlan(); renderEmergency(); renderHeader(); renderToday(); renderFood(); renderMom(); renderGrowth(); renderMore(); fillRefs(); }
+  function fillRefs() { document.querySelectorAll("[data-refs]").forEach(function (el) { el.innerHTML = ref.apply(null, el.getAttribute("data-refs").split(",")); }); }
 
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-go],[data-stage],[data-del],[data-edit],[data-country],#btnClearGrowth,#gCancel,[data-fview],[data-libage],[data-libtype],[data-open],[data-done],[data-close],#btnSwap,#btnNewPlan");
+    var t = ev.target.closest("[data-go],[data-stage],[data-del],[data-edit],[data-country],#btnClearGrowth,#gCancel,[data-fview],[data-libage],[data-libtype],[data-libbase],[data-open],[data-openlib],[data-pick],[data-bday],[data-mday],[data-ref],[data-done],[data-close],#btnNewPlan");
     if (!t) return;
     if (t.hasAttribute("data-close")) { closeSheet(); return; }
+    if (t.hasAttribute("data-ref")) {
+      ev.preventDefault(); closeSheet(); go("more");
+      var li = $("src-" + t.getAttribute("data-ref"));
+      if (li) { li.classList.add("hl"); setTimeout(function () { li.classList.remove("hl"); }, 2500); if (li.scrollIntoView) setTimeout(function () { li.scrollIntoView({ block: "center" }); }, 0); }
+      return;
+    }
     if (t.hasAttribute("data-edit")) { startEdit(t.getAttribute("data-edit")); return; }
     if (t.id === "gCancel") { endEdit(); updateHint(); return; }
     if (t.hasAttribute("data-country")) { state.profile.country = t.getAttribute("data-country"); save(); renderEmergency(); toast("Số cấp cứu trong ứng dụng: " + emNum() + "."); return; }
@@ -608,29 +841,42 @@
       }
       return;
     }
-    if (t.id === "btnSwap") { swapCurrent(); return; }
     if (t.id === "btnNewPlan") {
-      if (confirmTap("newplan", "Chạm lần nữa để lập thực đơn 30 ngày mới từ hôm nay (thay thực đơn hiện tại).")) {
-        state.plan = generatePlan(todayStr()); save(); renderToday(); renderFood(); toast("Đã lập thực đơn mới.");
+      if (confirmTap("newplan", "Chạm lần nữa để lập thực đơn 30 ngày mới cho bé từ hôm nay (món đã chọn vẫn còn trong lịch sử).")) {
+        state.plan = generatePlan(todayStr()); selDayB = null; save(); renderToday(); renderFood(); toast("Đã lập thực đơn mới.");
       }
       return;
     }
-    if (t.hasAttribute("data-open")) { openRecipe(t.getAttribute("data-open")); return; }
+    if (t.hasAttribute("data-pick")) { var pk = t.getAttribute("data-pick"), cut = pk.lastIndexOf("|"); pickOption(pk.slice(0, cut), +pk.slice(cut + 1)); return; }
+    if (t.hasAttribute("data-open")) {
+      var op = t.getAttribute("data-open"), ci = op.lastIndexOf("|"), g = getSlot(op.slice(0, ci)), o = g.slot.opts[+op.slice(ci + 1)];
+      var mm = g.who === "b" ? ageMonthsAt(g.day.date) : 0;
+      openRecipe(o, mm, g.who === "b" ? "Lượng cho bé " + ageText(g.day.date) : "");
+      return;
+    }
+    if (t.hasAttribute("data-openlib")) {
+      var q = t.getAttribute("data-openlib").split("|");
+      openRecipe({ t: q[0], id: q[1], base: q[2] }, +q[3], "Lượng cho bé " + PORTION[portionKey(+q[3])].label);
+      return;
+    }
+    if (t.hasAttribute("data-bday")) { selDayB = +t.getAttribute("data-bday"); renderFood(); return; }
+    if (t.hasAttribute("data-mday")) { selDayM = +t.getAttribute("data-mday"); renderMom(); return; }
     if (t.hasAttribute("data-done")) {
-      var q = t.getAttribute("data-done").split("|"), day = planDay(q[0]);
-      if (day && day.meals[+q[1]]) { day.meals[+q[1]].done = !day.meals[+q[1]].done; save(); renderToday(); renderFood(); }
+      var dq = t.getAttribute("data-done").split("|"), dd = state.plan.days[+dq[0]];
+      if (dd && dd.meals[+dq[1]]) { dd.meals[+dq[1]].done = !dd.meals[+dq[1]].done; save(); renderToday(); renderFood(); }
       return;
     }
     if (t.hasAttribute("data-go")) {
       if (t.getAttribute("data-fv")) fview = t.getAttribute("data-fv");
       go(t.getAttribute("data-go"));
       if (t.getAttribute("data-anchor")) { var an = $(t.getAttribute("data-anchor")); if (an && an.scrollIntoView) setTimeout(function () { an.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); }, 0); }
-      if (t.getAttribute("data-go") === "food") { renderFood(); scrollToToday(); }
+      if (t.getAttribute("data-go") === "food") renderFood();
       return;
     }
-    if (t.hasAttribute("data-fview")) { fview = t.getAttribute("data-fview"); renderFood(); if (fview === "plan") scrollToToday(); return; }
+    if (t.hasAttribute("data-fview")) { fview = t.getAttribute("data-fview"); renderFood(); return; }
     if (t.hasAttribute("data-libage")) { libAge = t.getAttribute("data-libage"); renderFood(); return; }
     if (t.hasAttribute("data-libtype")) { libType = t.getAttribute("data-libtype"); renderFood(); return; }
+    if (t.hasAttribute("data-libbase")) { libBase = t.getAttribute("data-libbase"); renderFood(); return; }
     if (t.hasAttribute("data-stage")) { selStage = t.getAttribute("data-stage"); renderFood(); return; }
     if (t.hasAttribute("data-del")) {
       var id = t.getAttribute("data-del");
@@ -642,11 +888,7 @@
     }
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !$("sheet").hidden) closeSheet(); });
-  function scrollToToday() {
-    if (fview !== "plan") return;
-    var el = document.getElementById("d-" + todayStr());
-    if (el && el.scrollIntoView) setTimeout(function () { el.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); }, 0);
-  }
+
 
   $("growthForm").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -674,7 +916,7 @@
     state.profile.name = $("pName").value.trim().slice(0, 40);
     var dobChanged = state.profile.dob !== $("pDob").value;
     state.profile.dob = $("pDob").value;
-    if (dobChanged) state.plan = generatePlan(todayStr());
+    if (dobChanged) { state.plan = generatePlan(todayStr()); selDayB = null; }
     save(); selStage = null; libAge = null; renderAll();
     $("backupMsg").textContent = "";
     toast("Đã lưu thông tin bé.");
@@ -711,7 +953,7 @@
   });
   $("btnReset").addEventListener("click", function () {
     if (!confirmTap("reset", "Chạm lần nữa để xóa toàn bộ số đo và thông tin bé. Không thể hoàn tác.")) return;
-    state = { profile: { name: "", dob: DEFAULT_DOB }, entries: [], plan: null };
+    state = { profile: { name: "", dob: DEFAULT_DOB, country: state.profile.country }, entries: [], plan: null, momPlan: null, history: {} };
     save(); selStage = null; libAge = null; renderAll(); toast("Đã xóa toàn bộ dữ liệu.");
   });
 
@@ -719,7 +961,7 @@
   $("gDate").value = todayStr();
   renderAll();
   var start = (location.hash || "").replace("#", "");
-  if (["today", "food", "health", "growth", "more"].indexOf(start) >= 0) { go(start); if (start === "food") scrollToToday(); }
+  if (["today", "food", "mom", "health", "growth", "more"].indexOf(start) >= 0) { go(start); }
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () {});
