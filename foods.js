@@ -155,5 +155,5 @@ const FAMILY = [
 // Ghi chú dị ứng
 const ALLERGEN_NOTE = {
   "trứng": "Lần đầu: cho lượng nhỏ, theo dõi 2–3 ngày. Hướng dẫn của Bộ Y tế dùng lòng đỏ cho trẻ dưới 12 tháng; AAP khuyên cho thử trứng nấu chín kỹ sớm để giảm nguy cơ dị ứng. Hỏi bác sĩ nếu bé bị chàm nặng.",
-  "default": "Nếu đây là lần đầu bé ăn món này: cho lượng nhỏ, không thử thêm món mới khác trong 2–3 ngày, theo dõi mẩn đỏ, nôn, tiêu chảy. Sưng môi, mặt hoặc khó thở: gọi 115."
+  "default": "Nếu đây là lần đầu bé ăn món này: cho lượng nhỏ, không thử thêm món mới khác trong 2–3 ngày, theo dõi mẩn đỏ, nôn, tiêu chảy. Sưng môi, mặt hoặc khó thở: gọi {EM} ngay."
 };

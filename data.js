@@ -123,6 +123,8 @@ const SOURCES = [
   { name: "NHS – Foods and drinks to avoid giving babies", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/food-and-drinks-to-avoid/" },
   { name: "WHO – Child Growth Standards: Weight-for-age, bé gái (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-girls-p-0-5.pdf" },
   { name: "WHO – Child Growth Standards: Length-for-age, bé gái 0–2 tuổi (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_girls_p_0_2.pdf" },
+  { name: "NHS – High temperature (fever) in children", url: "https://www.nhs.uk/conditions/fever-in-children/" },
+  { name: "NHS – Diarrhoea and vomiting", url: "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/" },
   { name: "SCDF – Emergency Medical Services (995, 70995, NurseFirst)", url: "https://scdf.gov.sg/home/about-us/information-on-ems/scdf-emergency-medical-services" },
   { name: "Bộ Y tế Singapore – 1777 ngừng hoạt động từ 01/01/2027", url: "https://www.moh.gov.sg/newsroom/1777-non-emergency-ambulance-hotline-to-cease--from-1-january-2027/" },
   { name: "WHO – Infant and young child feeding (Fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" },
@@ -141,7 +143,7 @@ const EMERGENCY = {
   sg: {
     name: "Singapore",
     numbers: [
-      { num: "995", text: "Xe cứu thương cấp cứu (SCDF). Chỉ gọi khi nguy hiểm đến tính mạng: co giật, khó thở, bất tỉnh, chấn thương nặng." },
+      { num: "995", text: "Xe cứu thương cấp cứu (SCDF). Chỉ gọi khi nguy hiểm đến tính mạng, ví dụ ngừng tim, co giật, khó thở, chấn thương nặng." },
       { num: "70995", text: "Nhắn tin khẩn cấp SCDF, dành cho người khiếm thính hoặc khó nói." },
       { num: "6262 6262", text: "NurseFirst: y tá tư vấn khi bé bệnh nhưng không nguy kịch." }
     ],

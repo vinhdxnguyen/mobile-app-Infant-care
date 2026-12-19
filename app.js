@@ -198,7 +198,7 @@
       if (r.weekly) out.notes.push("Gan rất giàu sắt và vitamin A; ứng dụng chỉ xếp gan khoảng 1 lần mỗi tuần.");
     }
     out.allergens.forEach(function (a) {
-      out.notes.push("Có " + a + ": " + (ALLERGEN_NOTE[a] || ALLERGEN_NOTE["default"]));
+      out.notes.push("Có " + a + ": " + (ALLERGEN_NOTE[a] || ALLERGEN_NOTE["default"]).replace("{EM}", emNum() + (state.profile.country === "vn" ? " (Việt Nam)" : " (Singapore)")));
     });
     return out;
   }
@@ -516,8 +516,10 @@
   }
 
   // ---------- Khẩn cấp ----------
+  function emNum() { return state.profile.country === "vn" ? "115" : "995"; }
   function renderEmergency() {
     var c = state.profile.country === "vn" ? "vn" : "sg", E = EMERGENCY[c];
+    document.querySelectorAll(".em-num").forEach(function (el) { el.textContent = emNum(); });
     $("countrySeg").innerHTML = ["sg", "vn"].map(function (k) {
       return '<button data-country="' + k + '" class="' + (k === c ? "on" : "") + '">' + EMERGENCY[k].name + "</button>";
     }).join("");
@@ -599,7 +601,7 @@
     if (t.hasAttribute("data-close")) { closeSheet(); return; }
     if (t.hasAttribute("data-edit")) { startEdit(t.getAttribute("data-edit")); return; }
     if (t.id === "gCancel") { endEdit(); updateHint(); return; }
-    if (t.hasAttribute("data-country")) { state.profile.country = t.getAttribute("data-country"); save(); renderEmergency(); return; }
+    if (t.hasAttribute("data-country")) { state.profile.country = t.getAttribute("data-country"); save(); renderEmergency(); toast("Số cấp cứu trong ứng dụng: " + emNum() + "."); return; }
     if (t.id === "btnClearGrowth") {
       if (confirmTap("clearGrowth", "Chạm lần nữa để xóa hết " + state.entries.length + " lần đo. Không thể hoàn tác.")) {
         state.entries = []; endEdit(); save(); renderAll(); toast("Đã xóa hết các lần đo.");
