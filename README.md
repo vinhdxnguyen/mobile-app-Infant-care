@@ -8,6 +8,16 @@
 - **Tăng trưởng:** nhập cân nặng, chiều dài và so với Chuẩn tăng trưởng WHO cho bé gái (P3–P97).
 - **Thêm:** thông tin bé, sao lưu và nhập dữ liệu, nguồn tham khảo.
 
+## Mở ứng dụng
+
+`https://vinhdxnguyen.github.io/mobile-app-Infant-care/`
+
+Đường dẫn này mở ứng dụng trên mọi trình duyệt điện thoại hoặc máy tính. Trang repository này chỉ hiện các tệp, không chạy ứng dụng.
+
+Trên iPhone, mở đường dẫn bằng Safari, bấm **Chia sẻ** rồi **Thêm vào MH chính** để mở như một ứng dụng. Trên Android, mở bằng Chrome, bấm menu **⋮** rồi **Thêm vào màn hình chính**.
+
+Ai có đường dẫn đều mở được ứng dụng. Dữ liệu của bé chỉ lưu trên máy của từng người và không được tải lên đâu cả.
+
 Dữ liệu chỉ lưu trong trình duyệt của điện thoại (localStorage). Ứng dụng không cần máy chủ, chạy được trên GitHub Pages và dùng được khi không có mạng sau lần mở đầu tiên.
 
 Nguồn chính: Hướng dẫn ăn bổ sung cho trẻ 6–23 tháng của Bộ Y tế / Viện Dinh dưỡng, WHO, UNICEF, AAP (HealthyChildren), CDC, NHS. Danh sách đầy đủ có trong mục **Thêm** của ứng dụng.
