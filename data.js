@@ -123,6 +123,8 @@ const SOURCES = [
   { name: "NHS – Foods and drinks to avoid giving babies", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/food-and-drinks-to-avoid/" },
   { name: "WHO – Child Growth Standards: Weight-for-age, bé gái (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-girls-p-0-5.pdf" },
   { name: "WHO – Child Growth Standards: Length-for-age, bé gái 0–2 tuổi (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_girls_p_0_2.pdf" },
+  { name: "SCDF – Emergency Medical Services (995, 70995, NurseFirst)", url: "https://scdf.gov.sg/home/about-us/information-on-ems/scdf-emergency-medical-services" },
+  { name: "Bộ Y tế Singapore – 1777 ngừng hoạt động từ 01/01/2027", url: "https://www.moh.gov.sg/newsroom/1777-non-emergency-ambulance-hotline-to-cease--from-1-january-2027/" },
   { name: "WHO – Infant and young child feeding (Fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" },
   { name: "WHO – Guideline for complementary feeding of infants and young children 6–23 months", url: "https://www.who.int/publications/i/item/9789240081864" },
   { name: "UNICEF – Feeding your baby after 6 months", url: "https://www.unicef.org/media/108431/file/Brochure%20Feeding%20After%206%20Months.pdf" },
@@ -133,3 +135,35 @@ const SOURCES = [
   { name: "CDC – Foods and Drinks to Avoid or Limit (trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit.html" },
   { name: "CDC – Choking Hazards (nguy cơ hóc nghẹn)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html" }
 ];
+
+// Số khẩn cấp và bệnh viện nhi (chỉ để xem, không có nút gọi)
+const EMERGENCY = {
+  sg: {
+    name: "Singapore",
+    numbers: [
+      { num: "995", text: "Xe cứu thương cấp cứu (SCDF). Chỉ gọi khi nguy hiểm đến tính mạng: co giật, khó thở, bất tỉnh, chấn thương nặng." },
+      { num: "70995", text: "Nhắn tin khẩn cấp SCDF, dành cho người khiếm thính hoặc khó nói." },
+      { num: "6262 6262", text: "NurseFirst: y tá tư vấn khi bé bệnh nhưng không nguy kịch." }
+    ],
+    note: "Đường dây 1777 (xe cứu thương không khẩn cấp) ngừng hoạt động từ 01/01/2027.",
+    hospitals: [
+      { name: "KK Women's and Children's Hospital (KKH) – Children's Emergency", addr: "100 Bukit Timah Road, Singapore 229899. Cấp cứu nhi: tầng hầm 1 (Basement 1), Children's Tower.", phone: "+65 6225 5554", src: "https://www.kkh.com.sg/our-specialties/childrens-emergency" },
+      { name: "National University Hospital (NUH) – Children's Emergency", addr: "5 Lower Kent Ridge Road, Singapore 119074. Cấp cứu nhi: Main Building, tầng 1. Mở 24 giờ.", phone: "+65 6908 2222 (tổng đài 24 giờ)", src: "https://www.nuh.com.sg/care-at-nuh/services/paediatrics/childrens-emergency" }
+    ]
+  },
+  vn: {
+    name: "Việt Nam",
+    numbers: [
+      { num: "115", text: "Cấp cứu y tế (xe cứu thương)." },
+      { num: "114", text: "Cứu hỏa, cứu nạn cứu hộ." },
+      { num: "113", text: "Công an." }
+    ],
+    note: "Tên phường, xã ở một số địa chỉ có thể đã đổi sau đợt sắp xếp đơn vị hành chính năm 2025; số nhà và tên đường giữ nguyên.",
+    hospitals: [
+      { name: "Bệnh viện Nhi Trung ương (Hà Nội)", addr: "18/879 La Thành, phường Láng, Hà Nội. Cấp cứu 24/24.", phone: "Đường dây nóng 24/24: 0967 95 1616. Điện thoại: 024 6273 8532", src: "https://nch.gov.vn/contact" },
+      { name: "Bệnh viện Nhi Đồng 1 (TP.HCM)", addr: "341 Sư Vạn Hạnh, phường Vườn Lài, TP. Hồ Chí Minh.", phone: "(028) 3927 1119", src: "https://nhidong.org.vn/" },
+      { name: "Bệnh viện Nhi Đồng 2 (TP.HCM)", addr: "14 Lý Tự Trọng, TP. Hồ Chí Minh (trung tâm thành phố, khu quận 1 cũ).", phone: "(028) 3829 5723", src: "https://hochiminhcity.mfa.gov.sg/consular-services/list-of-hospitals/" },
+      { name: "Bệnh viện Nhi Đồng Thành phố (TP.HCM)", addr: "15 Võ Trần Chí, TP. Hồ Chí Minh (khu huyện Bình Chánh cũ).", phone: "", src: "https://bvndtp.org.vn/introduction/" }
+    ]
+  }
+};

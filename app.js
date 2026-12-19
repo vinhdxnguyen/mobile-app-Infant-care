@@ -480,16 +480,60 @@
       $("growthTable").innerHTML = '<p class="muted">Chưa có số đo. Gợi ý: nhập cả số đo lúc sinh và các lần khám trước để thấy đường tăng trưởng.</p>';
     } else {
       $("growthTable").innerHTML = "<table><thead><tr><th>Ngày / tuổi</th><th>Cân nặng</th><th>Chiều dài</th><th></th></tr></thead><tbody>" +
-        list.slice().reverse().map(function (e) {
+        list.map(function (e) {
           var am = ageMonthsAt(e.date);
           return "<tr><td>" + fmtDate(e.date) + '<br><span class="muted small">' + ageText(e.date) + "</span>" +
             (e.note ? '<br><span class="small">' + esc(e.note) + "</span>" : "") + "</td>" +
             "<td>" + (e.w != null ? num(e.w, 2) + " kg<br>" + tagHtml(classify(WHO_WFA_GIRLS, am, e.w)) : "–") + "</td>" +
             "<td>" + (e.l != null ? num(e.l, 1) + " cm<br>" + tagHtml(classify(WHO_LFA_GIRLS, am, e.l)) : "–") + "</td>" +
-            '<td><button class="del" data-del="' + esc(e.id) + '" aria-label="Xóa">×</button></td></tr>';
+            '<td class="acts"><button class="edit" data-edit="' + esc(e.id) + '">Sửa</button><button class="del" data-del="' + esc(e.id) + '" aria-label="Xóa">×</button></td></tr>';
         }).join("") + "</tbody></table>";
     }
+    $("btnClearGrowth").hidden = !list.length;
     updateHint();
+  }
+
+  var editingId = null;
+  function startEdit(id) {
+    var e = state.entries.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    editingId = id;
+    $("gDate").value = e.date;
+    $("gWeight").value = e.w != null ? e.w : "";
+    $("gLength").value = e.l != null ? e.l : "";
+    $("gNote").value = e.note || "";
+    $("gSubmit").textContent = "Cập nhật";
+    $("gCancel").hidden = false;
+    updateHint();
+    $("growthForm").scrollIntoView && $("growthForm").scrollIntoView({ block: "center" });
+    toast("Đang sửa lần đo ngày " + fmtDate(e.date) + ".");
+  }
+  function endEdit() {
+    editingId = null;
+    $("gWeight").value = ""; $("gLength").value = ""; $("gNote").value = "";
+    $("gSubmit").textContent = "Lưu";
+    $("gCancel").hidden = true;
+  }
+
+  // ---------- Khẩn cấp ----------
+  function renderEmergency() {
+    var c = state.profile.country === "vn" ? "vn" : "sg", E = EMERGENCY[c];
+    $("countrySeg").innerHTML = ["sg", "vn"].map(function (k) {
+      return '<button data-country="' + k + '" class="' + (k === c ? "on" : "") + '">' + EMERGENCY[k].name + "</button>";
+    }).join("");
+    $("emergencyBody").innerHTML =
+      '<div class="nums">' + E.numbers.map(function (n) {
+        return '<div class="num"><span class="numv">' + esc(n.num) + '</span><span class="small">' + esc(n.text) + "</span></div>";
+      }).join("") + "</div>" +
+      (E.note ? '<p class="small muted">' + esc(E.note) + "</p>" : "") +
+      "<h3>Bệnh viện có cấp cứu nhi</h3>" +
+      E.hospitals.map(function (h) {
+        var q = encodeURIComponent(h.name.replace(/ \(.*\)$/, "") + ", " + h.addr.split(". ")[0]);
+        return '<div class="hosp"><b>' + esc(h.name) + "</b>" +
+          '<div class="small">' + esc(h.addr) + "</div>" +
+          (h.phone ? '<div class="small">Điện thoại: <span class="plain">' + esc(h.phone) + "</span></div>" : "") +
+          '<div class="small links"><a href="https://www.google.com/maps/search/?api=1&amp;query=' + q + '" target="_blank" rel="noopener">Xem bản đồ</a> · <a href="' + h.src + '" target="_blank" rel="noopener">Nguồn</a></div></div>';
+      }).join("");
   }
 
   function updateHint() {
@@ -534,7 +578,7 @@
           snacks: (x.snacks || []).map(String), snackTimes: (x.snackTimes || []).map(String) };
       }) };
     }
-    state = { profile: { name: String(d.profile.name || "").slice(0, 40), dob: parseDate(d.profile.dob) ? String(d.profile.dob) : DEFAULT_DOB }, entries: entries, plan: plan };
+    state = { profile: { name: String(d.profile.name || "").slice(0, 40), dob: parseDate(d.profile.dob) ? String(d.profile.dob) : DEFAULT_DOB, country: d.profile.country === "vn" ? "vn" : "sg" }, entries: entries, plan: plan };
     save();
     renderAll();
   }
@@ -547,12 +591,21 @@
     try { history.replaceState(null, "", "#" + tab); } catch (e) {}
   }
 
-  function renderAll() { ensurePlan(); renderHeader(); renderToday(); renderFood(); renderGrowth(); renderMore(); }
+  function renderAll() { ensurePlan(); renderEmergency(); renderHeader(); renderToday(); renderFood(); renderGrowth(); renderMore(); }
 
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-go],[data-stage],[data-del],[data-fview],[data-libage],[data-libtype],[data-open],[data-done],[data-close],#btnSwap,#btnNewPlan");
+    var t = ev.target.closest("[data-go],[data-stage],[data-del],[data-edit],[data-country],#btnClearGrowth,#gCancel,[data-fview],[data-libage],[data-libtype],[data-open],[data-done],[data-close],#btnSwap,#btnNewPlan");
     if (!t) return;
     if (t.hasAttribute("data-close")) { closeSheet(); return; }
+    if (t.hasAttribute("data-edit")) { startEdit(t.getAttribute("data-edit")); return; }
+    if (t.id === "gCancel") { endEdit(); updateHint(); return; }
+    if (t.hasAttribute("data-country")) { state.profile.country = t.getAttribute("data-country"); save(); renderEmergency(); return; }
+    if (t.id === "btnClearGrowth") {
+      if (confirmTap("clearGrowth", "Chạm lần nữa để xóa hết " + state.entries.length + " lần đo. Không thể hoàn tác.")) {
+        state.entries = []; endEdit(); save(); renderAll(); toast("Đã xóa hết các lần đo.");
+      }
+      return;
+    }
     if (t.id === "btnSwap") { swapCurrent(); return; }
     if (t.id === "btnNewPlan") {
       if (confirmTap("newplan", "Chạm lần nữa để lập thực đơn 30 ngày mới từ hôm nay (thay thực đơn hiện tại).")) {
@@ -569,6 +622,7 @@
     if (t.hasAttribute("data-go")) {
       if (t.getAttribute("data-fv")) fview = t.getAttribute("data-fv");
       go(t.getAttribute("data-go"));
+      if (t.getAttribute("data-anchor")) { var an = $(t.getAttribute("data-anchor")); if (an && an.scrollIntoView) setTimeout(function () { an.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); }, 0); }
       if (t.getAttribute("data-go") === "food") { renderFood(); scrollToToday(); }
       return;
     }
@@ -580,6 +634,7 @@
       var id = t.getAttribute("data-del");
       if (confirmTap("del:" + id, "Chạm × lần nữa để xóa lần đo này.")) {
         state.entries = state.entries.filter(function (e) { return e.id !== id; });
+        if (editingId === id) endEdit();
         save(); renderAll(); toast("Đã xóa.");
       }
     }
@@ -600,11 +655,14 @@
     if (l != null && (l < 35 || l > 110)) { toast("Chiều dài cần trong khoảng 35–110 cm."); return; }
     var am = ageMonthsAt(date);
     if (am != null && am < 0) { toast("Ngày đo trước ngày sinh."); return; }
-    state.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: date, w: w, l: l, note: $("gNote").value.trim().slice(0, 80) });
+    var note = $("gNote").value.trim().slice(0, 80), wasEdit = !!editingId;
+    var cur = editingId ? state.entries.filter(function (x) { return x.id === editingId; })[0] : null;
+    if (cur) { cur.date = date; cur.w = w; cur.l = l; cur.note = note; }
+    else state.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: date, w: w, l: l, note: note });
     save();
-    $("gWeight").value = ""; $("gLength").value = ""; $("gNote").value = "";
+    endEdit();
     renderAll();
-    toast("Đã lưu số đo.");
+    toast(wasEdit ? "Đã cập nhật lần đo." : "Đã lưu số đo.");
   });
   $("gDate").addEventListener("change", updateHint);
 

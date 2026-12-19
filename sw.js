@@ -1,4 +1,4 @@
-const CACHE = "cham-be-v2";
+const CACHE = "cham-be-v3";
 const FILES = ["./", "index.html", "style.css", "data.js", "foods.js", "art.js", "app.js", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

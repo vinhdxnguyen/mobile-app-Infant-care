@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f7f4ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chăm bé">
@@ -19,7 +20,7 @@
     <div class="title" id="hdrName">Chăm bé</div>
     <div class="sub" id="hdrAge"></div>
   </div>
-  <button class="sos" data-go="health" aria-label="Dấu hiệu nguy hiểm">Khẩn cấp</button>
+  <button class="sos" data-go="health" data-anchor="emergencyCard" aria-label="Số khẩn cấp và dấu hiệu nguy hiểm">Khẩn cấp</button>
 </header>
 
 <main>
@@ -159,6 +160,12 @@
 
 <!-- SỨC KHỎE -->
 <section id="tab-health" class="tab">
+  <div class="card" id="emergencyCard">
+    <h2>Số khẩn cấp và bệnh viện nhi</h2>
+    <div class="seg" id="countrySeg"></div>
+    <div id="emergencyBody"></div>
+    <p class="muted small">Chỉ để xem. Ứng dụng không gọi điện; hãy bấm số trên bàn phím điện thoại.</p>
+  </div>
   <div class="card danger">
     <h2>Gọi 115 hoặc đến cấp cứu ngay nếu bé</h2>
     <ul>
@@ -238,7 +245,8 @@
       <label>Cân nặng (kg) <input type="number" id="gWeight" step="0.01" min="1" max="25" inputmode="decimal" placeholder="vd 7.4"></label>
       <label>Chiều dài (cm) <input type="number" id="gLength" step="0.1" min="35" max="110" inputmode="decimal" placeholder="vd 66.5"></label>
       <label>Ghi chú <input type="text" id="gNote" maxlength="80" placeholder="không bắt buộc"></label>
-      <button class="btn primary" type="submit">Lưu</button>
+      <button class="btn primary" type="submit" id="gSubmit">Lưu</button>
+      <button class="btn" type="button" id="gCancel" hidden>Hủy sửa</button>
     </form>
     <p class="muted small" id="gHint"></p>
   </div>
@@ -257,7 +265,9 @@
 
   <div class="card">
     <h2>Các lần đo</h2>
+    <p class="muted small">Tự sắp xếp theo ngày đo, từ cũ đến mới.</p>
     <div id="growthTable"></div>
+    <button class="btn danger-btn" id="btnClearGrowth" hidden>Xóa hết các lần đo</button>
   </div>
 
   <details class="card">

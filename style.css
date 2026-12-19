@@ -117,3 +117,12 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
 .notebox{background:var(--warnbg);border:1px solid #f0dbb0;border-radius:10px;padding:4px 12px;margin:12px 0;font-size:14px}
 body.noscroll{overflow:hidden}
 .btn,.seg button,.days button{min-height:40px}
+.nums{display:grid;gap:8px;margin:6px 0 10px}
+.num{display:flex;gap:12px;align-items:center;background:var(--dangerbg);border:1px solid #f3b8b4;border-radius:12px;padding:8px 12px}
+.numv{flex:0 0 auto;min-width:72px;font-size:22px;font-weight:800;color:var(--danger);letter-spacing:.02em}
+.hosp{border-top:1px solid var(--line);padding:9px 0}
+.hosp b{display:block;font-size:15px}
+.links a{color:#1f5fa8}
+.plain{font-weight:600}
+td.acts{white-space:nowrap;text-align:right}
+.edit{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:13px;color:var(--text);font-family:inherit;margin-right:2px}
