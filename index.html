@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chăm bé">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Chăm bé 0–24 tháng</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="title" id="hdrName">Chăm bé</div>
+    <div class="sub" id="hdrAge"></div>
+  </div>
+  <button class="sos" data-go="health" aria-label="Dấu hiệu nguy hiểm">Khẩn cấp</button>
+</header>
+
+<main>
+<!-- HÔM NAY -->
+<section id="tab-today" class="tab active">
+  <div class="card" id="todayStage"></div>
+  <div class="card">
+    <h2 id="todayMenuTitle">Thực đơn hôm nay</h2>
+    <div id="todayMenu"></div>
+    <button class="btn" data-go="food">Xem thực đơn 30 ngày</button>
+  </div>
+  <div class="card" id="todayGrowth"></div>
+  <div class="card danger-mini">
+    <h2>Đi khám ngay nếu bé</h2>
+    <ul>
+      <li>Không bú hoặc không uống được</li>
+      <li>Nôn ra tất cả mọi thứ</li>
+      <li>Co giật, lừ đừ khó đánh thức</li>
+      <li>Thở nhanh, thở rút lõm ngực, khó thở</li>
+    </ul>
+    <button class="btn" data-go="health">Xem đầy đủ</button>
+  </div>
+</section>
+
+<!-- ĂN DẶM -->
+<section id="tab-food" class="tab">
+  <div class="seg" id="foodSeg">
+    <button data-fview="plan" class="on">Thực đơn 30 ngày</button>
+    <button data-fview="lib">Món ăn &amp; cách làm</button>
+    <button data-fview="guide">Hướng dẫn</button>
+  </div>
+
+  <div id="fv-plan" class="fview">
+    <div class="card" id="planHead"></div>
+    <div id="planDays"></div>
+  </div>
+
+  <div id="fv-lib" class="fview" hidden>
+    <div class="card">
+      <h2>Món ăn &amp; cách làm</h2>
+      <p class="small">Mỗi bữa gồm một món đút thìa kiểu Việt (bột, cháo, cơm nát) và một món mềm để bé tự cầm ăn. Lượng nguyên liệu tự điều chỉnh theo tuổi đang chọn.</p>
+      <div class="seg" id="libAge"></div>
+      <div class="seg" id="libType"></div>
+    </div>
+    <div class="grid" id="libList"></div>
+    <p class="muted small">Hình minh họa được vẽ trong ứng dụng, chỉ để dễ hình dung món ăn.</p>
+  </div>
+
+  <div id="fv-guide" class="fview" hidden>
+    <div class="seg" id="stageSeg"></div>
+    <div id="stageDetail"></div>
+
+    <details class="card" open>
+      <summary><h2>Kết hợp ăn dặm kiểu Việt và bé tự ăn</h2></summary>
+      <p class="small">Bé tự ăn (baby-led weaning, BLW): bé tự cầm những miếng thức ăn mềm của gia đình, tự quyết định ăn bao nhiêu. Kết hợp với đút thìa bột, cháo kiểu Việt giúp bé vừa tập nhai, tự ăn, vừa ăn đủ sắt và năng lượng.</p>
+      <h3>Mỗi bữa trong ứng dụng</h3>
+      <ul>
+        <li><b>Món đút thìa:</b> bột hoặc cháo có thịt, cá, trứng hoặc đậu, rau củ và dầu ăn. Đây là nguồn sắt, đạm chính.</li>
+        <li><b>Món tự cầm:</b> vài que rau củ, trái cây hoặc thịt mềm. Bé ăn ít hay nhiều đều được; sữa mẹ vẫn là nguồn dinh dưỡng chính dưới 12 tháng.</li>
+      </ul>
+      <h3>Chuẩn bị món tự cầm an toàn</h3>
+      <ul>
+        <li>Cắt dạng <b>que cỡ ngón tay người lớn</b> (cỡ củ cà rốt baby nhỏ) để bé nắm cả bàn tay. Không cắt khoanh tròn, không để dạng viên tròn.</li>
+        <li>Nấu <b>thật mềm</b>: bé nghiền được bằng lợi. Ấn nhẹ giữa ngón cái và ngón trỏ thấy nát là được.</li>
+        <li>Khi bé biết nhón bằng ngón cái và ngón trỏ (thường khoảng 9 tháng), có thể cắt miếng nhỏ mềm.</li>
+        <li>Không cho đồ cứng, nhỏ, tròn, dai, dính (xem mục Phòng hóc nghẹn).</li>
+      </ul>
+      <h3>Khi bé ăn</h3>
+      <ul>
+        <li>Bé <b>ngồi thẳng trên ghế ăn có cài đai</b>; không ăn khi nằm, bò, đi, trên xe đẩy hay ghế ô tô.</li>
+        <li><b>Luôn có người lớn ngồi cạnh trông</b> suốt bữa ăn, không để bé ăn một mình.</li>
+        <li>Không nhét thức ăn vào miệng bé; để bé tự đưa vào.</li>
+        <li><b>Ọe</b> (đẩy thức ăn ra, ho, mặt đỏ, vẫn có tiếng) là phản xạ bình thường khi tập ăn và giảm dần. <b>Hóc</b> là khi bé không khóc, không ho, không thở được: gọi 115 ngay và sơ cứu.</li>
+        <li>Nên học lớp sơ cứu hóc dị vật cho trẻ nhỏ trước khi cho bé tự ăn.</li>
+        <li>Chờ đến khi bé ngồi vững và nhai nuốt tốt. Bé sinh non hoặc khó ngồi, khó nuốt: hỏi bác sĩ trước.</li>
+      </ul>
+    </details>
+
+    <details class="card">
+      <summary><h2>Nguyên tắc chung</h2></summary>
+      <ul>
+        <li>Tiếp tục cho bú mẹ thường xuyên đến 2 tuổi hoặc lâu hơn.</li>
+        <li>Tăng dần độ đặc, độ thô và sự đa dạng của thức ăn theo tuổi.</li>
+        <li>Khoảng cách giữa các bữa chính 3–4 giờ.</li>
+        <li>Cho ăn theo tín hiệu đói và no của bé; kiên nhẫn, động viên, không ép.</li>
+        <li>Rửa tay bằng xà phòng (cả tay bé) trước khi nấu và cho ăn; dùng dao thớt riêng cho đồ sống và chín; nấu chín kỹ thịt, cá, trứng.</li>
+        <li>Cho ăn ngay sau khi nấu. Không để thức ăn đã nấu quá 2 giờ ở nhiệt độ phòng; bảo quản lạnh dưới 5°C, không quá 4 ngày; hâm lại thật nóng.</li>
+        <li>Dùng cốc để uống, hạn chế bình bú có núm.</li>
+        <li>Khi bé ốm: chia nhiều bữa nhỏ, cho bú và uống nhiều hơn, món mềm bé thích. Sau khi khỏi: cho ăn thêm trong ít nhất 2 tuần.</li>
+      </ul>
+    </details>
+
+    <details class="card">
+      <summary><h2>Thực phẩm dễ gây dị ứng</h2></summary>
+      <ul>
+        <li>Sau khi bé đã ăn được vài món đầu tiên, có thể cho thử: trứng, lạc (đậu phộng), sữa (sữa chua), lúa mì, vừng, đậu nành, cá, tôm cua.</li>
+        <li>Lạc: cho sớm có thể giúp giảm nguy cơ dị ứng. Dùng bơ lạc mịn pha loãng hoặc lạc giã thật mịn trộn vào bột. <b>Không bao giờ</b> cho hạt nguyên hoặc giã thô.</li>
+        <li>Trứng: hướng dẫn của Bộ Y tế dùng <b>lòng đỏ</b> cho trẻ dưới 12 tháng, cả quả từ 12 tháng. AAP khuyên cho thử trứng nấu chín kỹ từ khoảng 6 tháng. Bạn có thể hỏi bác sĩ nhi nên chọn cách nào.</li>
+        <li><b>Hỏi bác sĩ trước</b> nếu bé bị chàm (eczema) nặng, dai dẳng hoặc đã từng dị ứng ngay với một món ăn (nhất là trứng).</li>
+        <li>Thử từng món một với lượng nhỏ, tăng dần. Khi bé đã ăn được thì cho ăn đều đặn để duy trì.</li>
+        <li>Nếu bé nổi mẩn, nôn, tiêu chảy sau món mới: ngừng món đó và hỏi bác sĩ. Nếu sưng môi, mặt, khó thở, khò khè, lừ đừ: gọi <b>115</b> ngay.</li>
+      </ul>
+    </details>
+
+    <details class="card warn">
+      <summary><h2>Không cho bé ăn / uống</h2></summary>
+      <ul>
+        <li><b>Mật ong</b> trước 12 tháng: có thể gây ngộ độc botulinum nguy hiểm.</li>
+        <li><b>Sữa bò tươi</b> làm đồ uống trước 12 tháng (dùng ít trong nấu ăn thì được); sữa đặc có đường; sữa chưa tiệt trùng.</li>
+        <li><b>Nước trái cây</b> trước 12 tháng; trà, cà phê, nước ngọt, đồ uống có màu; sữa gạo.</li>
+        <li><b>Đường thêm vào</b> trước 24 tháng; <b>muối</b>, nước mắm, hạt nêm; đồ ăn mặn, xúc xích, đồ ăn chế biến sẵn, snack, bánh kẹo.</li>
+        <li>Phô mai mềm lên men mốc, phô mai mặn hoặc chưa tiệt trùng.</li>
+        <li>Hải sản sống; cá nhiều thủy ngân: cá mập, cá kiếm, cá maclin, cá thu vua.</li>
+        <li>Trứng, thịt, cá chưa nấu chín kỹ.</li>
+      </ul>
+    </details>
+
+    <details class="card warn">
+      <summary><h2>Phòng hóc nghẹn</h2></summary>
+      <p><b>Tránh</b> các món dễ hóc:</p>
+      <ul>
+        <li>Nho, cà chua bi, việt quất, anh đào để nguyên quả; ngô hạt; cà rốt, táo sống cứng; nho khô.</li>
+        <li>Hạt các loại (nguyên hoặc giã thô); bơ lạc nguyên thìa đặc; đậu hạt nguyên.</li>
+        <li>Xúc xích, thịt miếng to dai; phô mai miếng to; xương cá, xương thịt.</li>
+        <li>Bỏng ngô, snack, bánh quy cứng, bánh có hạt; thạch viên, viên đá.</li>
+        <li>Kẹo cứng, kẹo dẻo, kẹo cao su, marshmallow.</li>
+      </ul>
+      <p><b>Khi cho ăn:</b></p>
+      <ul>
+        <li>Cắt hoặc nghiền phù hợp tuổi; nho, cà chua bi (nếu dùng) phải cắt làm 4.</li>
+        <li>Bé ngồi thẳng trên ghế ăn; luôn có người lớn trông; giữ bữa ăn bình tĩnh, không vội, không ép.</li>
+        <li>Bé không khóc, không ho, không thở được: gọi <b>115</b> ngay.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- SỨC KHỎE -->
+<section id="tab-health" class="tab">
+  <div class="card danger">
+    <h2>Gọi 115 hoặc đến cấp cứu ngay nếu bé</h2>
+    <ul>
+      <li>Không bú, không uống được</li>
+      <li>Nôn ra tất cả mọi thứ ăn uống vào</li>
+      <li>Đang co giật hoặc vừa co giật</li>
+      <li>Lừ đừ, khó đánh thức, hoặc bất tỉnh</li>
+      <li>Khó thở: thở rút lõm lồng ngực, thở rít, hoặc thở nhanh<br><span class="small">≥ 50 lần/phút (2–12 tháng) · ≥ 40 lần/phút (12 tháng – 5 tuổi)<br>Đếm đủ 1 phút khi bé nằm yên.</span></li>
+      <li>Cứng cổ khi đang sốt</li>
+      <li>Dấu hiệu mất nước nặng: mắt trũng, véo da bụng mất rất chậm, uống kém hoặc không uống được, lừ đừ</li>
+      <li>Sưng môi, mặt hoặc khó thở sau khi ăn món mới</li>
+      <li>Hóc dị vật: không khóc, không ho, không thở được</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Sốt: hiểu đúng</h2>
+    <ul>
+      <li>Sốt thường tính từ <b>38°C</b> trở lên (đo hậu môn). Đo nách cho số thấp hơn khoảng 0,5°C, nên đo nách từ <b>37,5°C</b> đã coi là sốt.</li>
+      <li>Sốt là phản ứng của cơ thể chống nhiễm trùng. Quan trọng nhất là <b>bé trông thế nào</b>, không chỉ con số.</li>
+      <li>Dấu hiệu tốt: sau khi hạ sốt bé chơi, tương tác, bú được.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>Gọi bác sĩ ngay khi bé sốt và</h2>
+    <ul>
+      <li>Bé <b>dưới 3 tháng</b> và nhiệt độ ≥ 38°C</li>
+      <li>Nhiệt độ <b>trên 40°C</b> lặp lại nhiều lần</li>
+      <li>Bé <b>dưới 2 tuổi</b> sốt kéo dài <b>quá 24 giờ</b></li>
+      <li>Trông rất mệt, lừ đừ bất thường, hoặc quấy khóc dữ dội</li>
+      <li>Có kèm: cứng cổ, khó thở, phát ban không rõ nguyên nhân, nôn hoặc tiêu chảy nhiều lần, đau tai nhiều</li>
+      <li>Đã có co giật</li>
+      <li>Vừa ở nơi rất nóng (ví dụ trong xe ô tô đóng kín)</li>
+      <li>Vẫn mệt sau khi đã hạ sốt, hoặc ngày càng nặng hơn</li>
+      <li>Bé có bệnh mạn tính (tim, miễn dịch…)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Chăm sóc bé sốt tại nhà</h2>
+    <ul>
+      <li>Cho bú mẹ nhiều hơn, cho uống thêm nước (từ 6 tháng). Chia nhỏ bữa ăn, món mềm bé thích.</li>
+      <li>Mặc quần áo mỏng, thoáng; phòng mát vừa phải. Không ủ ấm quá.</li>
+      <li>Đo lại nhiệt độ và quan sát các dấu hiệu nguy hiểm ở trên.</li>
+      <li><b>Thuốc hạ sốt:</b> liều tính theo <b>cân nặng</b> của bé. Làm theo nhãn thuốc, hoặc hỏi dược sĩ, bác sĩ. Dùng đúng dụng cụ đo đi kèm. Không tự phối nhiều loại thuốc.</li>
+      <li>Không dùng aspirin cho trẻ. Không lau cồn, không chườm nước đá.</li>
+      <li>Ghi lại: giờ sốt, nhiệt độ, thuốc đã dùng, số lần bú/tã ướt. Rất có ích khi đi khám.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Tiêu chảy, nôn</h2>
+    <ul>
+      <li>Tiếp tục cho bú, cho uống thêm; hỏi bác sĩ hoặc dược sĩ về dung dịch bù nước (ORS) đúng cách pha.</li>
+      <li>Theo dõi tã ướt: ít tã ướt, môi khô, khóc không có nước mắt là dấu hiệu mất nước, cần đi khám.</li>
+      <li>Phân có máu, nôn ra dịch xanh, bụng chướng: đi khám ngay.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Lưu ý khác theo tuổi</h2>
+    <ul>
+      <li>Tiêm chủng đúng lịch (theo sổ tiêm chủng / chương trình tiêm chủng).</li>
+      <li>Khám định kỳ và đo cân nặng, chiều dài; ghi vào mục <b>Tăng trưởng</b>.</li>
+      <li>Hỏi bác sĩ nếu: bé không tăng cân hoặc sụt cân, đường tăng trưởng cắt ngang xuống dưới nhiều mức, bé chậm các mốc phát triển (lẫy, ngồi, bò, đứng, nói bập bẹ).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- TĂNG TRƯỞNG -->
+<section id="tab-growth" class="tab">
+  <div class="card">
+    <h2>Nhập số đo</h2>
+    <form id="growthForm" class="form">
+      <label>Ngày đo <input type="date" id="gDate" required></label>
+      <label>Cân nặng (kg) <input type="number" id="gWeight" step="0.01" min="1" max="25" inputmode="decimal" placeholder="vd 7.4"></label>
+      <label>Chiều dài (cm) <input type="number" id="gLength" step="0.1" min="35" max="110" inputmode="decimal" placeholder="vd 66.5"></label>
+      <label>Ghi chú <input type="text" id="gNote" maxlength="80" placeholder="không bắt buộc"></label>
+      <button class="btn primary" type="submit">Lưu</button>
+    </form>
+    <p class="muted small" id="gHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>Cân nặng theo tuổi</h2>
+    <div class="chart" id="chartW"></div>
+    <div class="legend"><span class="lg b97"></span>P3–P97 <span class="lg b85"></span>P15–P85 <span class="lg med"></span>Trung vị <span class="lg pt"></span>Bé</div>
+  </div>
+
+  <div class="card">
+    <h2>Chiều dài theo tuổi</h2>
+    <div class="chart" id="chartL"></div>
+    <div class="legend"><span class="lg b97"></span>P3–P97 <span class="lg b85"></span>P15–P85 <span class="lg med"></span>Trung vị <span class="lg pt"></span>Bé</div>
+  </div>
+
+  <div class="card">
+    <h2>Các lần đo</h2>
+    <div id="growthTable"></div>
+  </div>
+
+  <details class="card">
+    <summary><h2>Đọc biểu đồ thế nào?</h2></summary>
+    <ul>
+      <li>Dùng <b>Chuẩn tăng trưởng WHO cho bé gái</b>, 0–24 tháng. Các đường là bách phân vị: P3, P15, P50 (trung vị), P85, P97.</li>
+      <li>P50 nghĩa là một nửa số bé khỏe mạnh cùng tuổi nặng (hoặc dài) hơn, một nửa nhẹ hơn.</li>
+      <li>Vùng <b>P3–P97</b> là khoảng tham chiếu thường dùng. Gần tương đương −2 SD đến +2 SD.</li>
+      <li>Quan trọng là <b>đường đi</b> của bé: tăng đều theo một làn là tốt. Nếu số đo nằm ngoài P3–P97, hoặc đường của bé cắt xuống/lên qua hai làn trở lên, hãy hỏi bác sĩ.</li>
+      <li>Đến 24 tháng, chiều dài đo ở tư thế <b>nằm</b>.</li>
+      <li>Giá trị tham chiếu giữa hai tháng được nội suy tuyến tính từ bảng theo tháng của WHO.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- THÊM -->
+<section id="tab-more" class="tab">
+  <div class="card">
+    <h2>Thông tin bé</h2>
+    <form id="profileForm" class="form">
+      <label>Tên bé <input type="text" id="pName" maxlength="40" placeholder="không bắt buộc"></label>
+      <label>Ngày sinh <input type="date" id="pDob" required></label>
+      <p class="muted small">Biểu đồ dùng chuẩn WHO cho <b>bé gái</b>.</p>
+      <button class="btn primary" type="submit">Lưu</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Sao lưu dữ liệu</h2>
+    <p class="small">Dữ liệu chỉ lưu trên điện thoại này (trong trình duyệt). Nên xuất file sao lưu định kỳ. Nhập file sẽ thay dữ liệu hiện tại.</p>
+    <div class="row">
+      <button class="btn" id="btnExport">Xuất file</button>
+      <button class="btn" id="btnCopy">Sao chép</button>
+      <label class="btn">Nhập file<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="muted small" id="backupMsg"></p>
+    <button class="btn danger-btn" id="btnReset">Xóa toàn bộ dữ liệu</button>
+  </div>
+
+  <div class="card">
+    <h2>Nguồn tham khảo</h2>
+    <ul id="sourceList" class="sources"></ul>
+  </div>
+
+  <div class="card note">
+    <p><b>Lưu ý:</b> Ứng dụng chỉ cung cấp thông tin chung để tham khảo, không thay thế cho việc khám và tư vấn của bác sĩ nhi khoa. Khi lo lắng về sức khỏe của bé, hãy liên hệ bác sĩ hoặc gọi <b>115</b>.</p>
+  </div>
+</section>
+</main>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-x" data-close="1" aria-label="Đóng">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<nav class="tabs">
+  <button data-go="today" class="active"><span>🏠</span>Hôm nay</button>
+  <button data-go="food"><span>🥣</span>Ăn dặm</button>
+  <button data-go="health"><span>🩺</span>Sức khỏe</button>
+  <button data-go="growth"><span>📈</span>Tăng trưởng</button>
+  <button data-go="more"><span>⚙️</span>Thêm</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="foods.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

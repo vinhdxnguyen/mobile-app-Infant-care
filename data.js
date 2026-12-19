@@ -1,0 +1,135 @@
+// Bảng chuẩn tăng trưởng WHO (WHO Child Growth Standards), bé gái, theo tháng tuổi 0–24.
+// Mỗi dòng: [P3, P15, P50 (trung vị), P85, P97]
+// Cân nặng theo tuổi (kg): WHO simplified field tables, weight-for-age girls, percentiles.
+// Chiều dài theo tuổi (cm): WHO simplified field tables, length-for-age girls 0–2 years, percentiles.
+const WHO_WFA_GIRLS = [
+  [2.4, 2.8, 3.2, 3.7, 4.2],
+  [3.2, 3.6, 4.2, 4.8, 5.4],
+  [4.0, 4.5, 5.1, 5.9, 6.5],
+  [4.6, 5.1, 5.8, 6.7, 7.4],
+  [5.1, 5.6, 6.4, 7.3, 8.1],
+  [5.5, 6.1, 6.9, 7.8, 8.7],
+  [5.8, 6.4, 7.3, 8.3, 9.2],
+  [6.1, 6.7, 7.6, 8.7, 9.6],
+  [6.3, 7.0, 7.9, 9.0, 10.0],
+  [6.6, 7.3, 8.2, 9.3, 10.4],
+  [6.8, 7.5, 8.5, 9.6, 10.7],
+  [7.0, 7.7, 8.7, 9.9, 11.0],
+  [7.1, 7.9, 8.9, 10.2, 11.3],
+  [7.3, 8.1, 9.2, 10.4, 11.6],
+  [7.5, 8.3, 9.4, 10.7, 11.9],
+  [7.7, 8.5, 9.6, 10.9, 12.2],
+  [7.8, 8.7, 9.8, 11.2, 12.5],
+  [8.0, 8.8, 10.0, 11.4, 12.7],
+  [8.2, 9.0, 10.2, 11.6, 13.0],
+  [8.3, 9.2, 10.4, 11.9, 13.3],
+  [8.5, 9.4, 10.6, 12.1, 13.5],
+  [8.7, 9.6, 10.9, 12.4, 13.8],
+  [8.8, 9.8, 11.1, 12.6, 14.1],
+  [9.0, 9.9, 11.3, 12.8, 14.3],
+  [9.2, 10.1, 11.5, 13.1, 14.6]
+];
+
+const WHO_LFA_GIRLS = [
+  [45.6, 47.2, 49.1, 51.1, 52.7],
+  [50.0, 51.7, 53.7, 55.7, 57.4],
+  [53.2, 55.0, 57.1, 59.2, 60.9],
+  [55.8, 57.6, 59.8, 62.0, 63.8],
+  [58.0, 59.8, 62.1, 64.3, 66.2],
+  [59.9, 61.7, 64.0, 66.3, 68.2],
+  [61.5, 63.4, 65.7, 68.1, 70.0],
+  [62.9, 64.9, 67.3, 69.7, 71.6],
+  [64.3, 66.3, 68.7, 71.2, 73.2],
+  [65.6, 67.6, 70.1, 72.6, 74.7],
+  [66.8, 68.9, 71.5, 74.0, 76.1],
+  [68.0, 70.2, 72.8, 75.4, 77.5],
+  [69.2, 71.3, 74.0, 76.7, 78.9],
+  [70.3, 72.5, 75.2, 77.9, 80.2],
+  [71.3, 73.6, 76.4, 79.2, 81.4],
+  [72.4, 74.7, 77.5, 80.3, 82.7],
+  [73.3, 75.7, 78.6, 81.5, 83.9],
+  [74.3, 76.7, 79.7, 82.6, 85.0],
+  [75.2, 77.7, 80.7, 83.7, 86.2],
+  [76.2, 78.7, 81.7, 84.8, 87.3],
+  [77.0, 79.6, 82.7, 85.8, 88.4],
+  [77.9, 80.5, 83.7, 86.8, 89.4],
+  [78.7, 81.4, 84.6, 87.8, 90.5],
+  [79.6, 82.2, 85.5, 88.8, 91.5],
+  [80.3, 83.1, 86.4, 89.8, 92.5]
+];
+
+// Giai đoạn ăn uống theo tuổi (số bữa và lượng theo Hướng dẫn ăn bổ sung của Bộ Y tế)
+const STAGES = [
+  {
+    id: "s0", from: 0, to: 6, name: "0–6 tháng",
+    texture: "Chưa ăn dặm. Bú mẹ hoàn toàn trong 6 tháng đầu (hoặc sữa công thức nếu không bú mẹ được).",
+    meals: "Bú theo nhu cầu, cả ngày lẫn đêm.",
+    amount: "Không cần nước, nước trái cây hay thức ăn khác.",
+    drinks: "Chỉ sữa mẹ (hoặc sữa công thức).",
+    tips: [
+      "Dấu hiệu bé sẵn sàng ăn dặm (khoảng 6 tháng): ngồi vững khi có đỡ, giữ đầu tốt, thích thú với đồ ăn, không còn đẩy thìa ra bằng lưỡi.",
+      "Ăn dặm quá sớm hoặc quá muộn đều có thể làm bé chậm tăng trưởng."
+    ]
+  },
+  {
+    id: "s1", from: 6, to: 9, name: "6–8 tháng",
+    texture: "Bột hoặc cháo nấu nhừ, nghiền nhuyễn rồi thô dần. Đặc vừa: nghiêng thìa bột không chảy thành dòng. Thêm thức ăn mềm cắt que để bé tập tự cầm.",
+    meals: "6 tháng: 1 bữa/ngày. 7–8 tháng: 2 bữa/ngày. Chưa cần bữa phụ. Vẫn bú mẹ theo nhu cầu.",
+    amount: "Bắt đầu 2–3 thìa con, tăng dần đến khoảng ½ bát con (100–120 ml) mỗi bữa.",
+    drinks: "Sữa mẹ là chính. Từ 6 tháng có thể cho uống vài ngụm nước sôi để nguội bằng cốc trong bữa ăn. Không cho sữa bò tươi làm đồ uống, không nước trái cây.",
+    tips: [
+      "Mỗi bữa nên đủ 4 nhóm: tinh bột, đạm (thịt, cá, trứng, đậu), chất béo (dầu, mỡ, vừng, lạc), rau củ.",
+      "Thử từng món mới một, cách nhau 2–3 ngày, để dễ nhận ra món gây phản ứng.",
+      "Ưu tiên thực phẩm giàu sắt: thịt bò, gan, lòng đỏ trứng, cá, đậu phụ.",
+      "Không cho đường; không nêm muối, nước mắm, hạt nêm.",
+      "Cho ăn khi bé đói, dừng khi bé no (quay đi, ngậm miệng, đẩy thìa). Động viên, không ép.",
+      "WHO cho phép 2–3 bữa ở 6–8 tháng. Ứng dụng theo mốc của Bộ Y tế: tăng từ 1 bữa lên 2 bữa khi bé được 7 tháng."
+    ]
+  },
+  {
+    id: "s2", from: 9, to: 12, name: "9–11 tháng",
+    texture: "Cháo đặc đến cơm nát; thịt, rau băm nhỏ. Bé tập bốc, nhón miếng mềm tự ăn.",
+    meals: "3 bữa/ngày, có thể thêm 1 bữa phụ nếu bé đói. Tiếp tục bú mẹ.",
+    amount: "½ đến ¾ bát con (150–170 ml) mỗi bữa.",
+    drinks: "Sữa mẹ là chính. Nước: khoảng ½–1 cốc (120–240 ml) mỗi ngày. Chưa cho sữa bò tươi làm đồ uống, không nước trái cây.",
+    tips: [
+      "Mỗi bữa đủ 4 nhóm thực phẩm; mỗi ngày có thịt, cá hoặc trứng.",
+      "Cho bé tự cầm, tự bốc; tập cầm thìa, uống bằng cốc.",
+      "Đồ ăn nấu xong cho ăn ngay; không để quá 2 giờ ở nhiệt độ phòng.",
+      "Vẫn không nêm muối, đường vào đồ ăn của bé."
+    ]
+  },
+  {
+    id: "s3", from: 12, to: 25, name: "12–24 tháng",
+    texture: "Thức ăn gia đình, cơm nát, thịt thái nhỏ; nấu nhạt.",
+    meals: "3 bữa chính và 2 bữa phụ mỗi ngày. Tiếp tục bú mẹ đến 2 tuổi hoặc lâu hơn.",
+    amount: "¾ đến 1 bát con (170–220 ml) mỗi bữa.",
+    drinks: "Nếu không còn bú mẹ: thêm 2–3 cốc sữa mỗi ngày; sữa bò tươi tiệt trùng nguyên kem dùng được từ 12 tháng. Nước: 1–4 cốc (240–960 ml) mỗi ngày. Không trà, cà phê, nước ngọt; hạn chế nước trái cây (ăn trái cây tốt hơn).",
+    tips: [
+      "Ngồi ăn cùng gia đình; cho bé tự xúc bằng thìa, uống bằng cốc thay bình bú.",
+      "Lấy phần của bé ra trước khi nêm cho cả nhà; không cho thêm đường dưới 24 tháng.",
+      "Mỗi ngày nên có: thịt/cá/trứng/đậu, rau củ, trái cây, tinh bột, sữa hoặc chế phẩm sữa.",
+      "Bé có thể ăn ít hoặc kén ăn hơn ở tuổi này; theo dõi biểu đồ tăng trưởng thay vì ép ăn."
+    ]
+  }
+];
+
+const SOURCES = [
+  { name: "Bộ Y tế / Viện Dinh dưỡng – Hướng dẫn ăn bổ sung cho trẻ em từ 6 tháng tuổi đến 23 tháng tuổi", url: "https://viendinhduong.vn/storage/app/uploads/public/2026/07/18/quyet_dinh_hd_an_bo_sung.pdf" },
+  { name: "UNICEF Việt Nam – Thực đơn cho con từ 6 đến 12 tháng tuổi", url: "https://www.unicef.org/vietnam/vi/thuc-don-cho-con-tu-6-den-12-thang-tuoi" },
+  { name: "AAP HealthyChildren – Baby-Led Weaning: Is It Safe?", url: "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/Baby-Led-Weaning-Is-It-Safe.aspx" },
+  { name: "NHS – Weaning: from around 6 months", url: "https://www.nhs.uk/start-for-life/baby/weaning/what-to-feed-your-baby/from-around-6-months/" },
+  { name: "NHS – Weaning: 7 to 9 months", url: "https://www.nhs.uk/start-for-life/baby/weaning/what-to-feed-your-baby/7-to-9-months/" },
+  { name: "NHS – Foods and drinks to avoid giving babies", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/food-and-drinks-to-avoid/" },
+  { name: "WHO – Child Growth Standards: Weight-for-age, bé gái (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-girls-p-0-5.pdf" },
+  { name: "WHO – Child Growth Standards: Length-for-age, bé gái 0–2 tuổi (bảng bách phân vị)", url: "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_girls_p_0_2.pdf" },
+  { name: "WHO – Infant and young child feeding (Fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" },
+  { name: "WHO – Guideline for complementary feeding of infants and young children 6–23 months", url: "https://www.who.int/publications/i/item/9789240081864" },
+  { name: "UNICEF – Feeding your baby after 6 months", url: "https://www.unicef.org/media/108431/file/Brochure%20Feeding%20After%206%20Months.pdf" },
+  { name: "WHO/UNICEF – IMCI Chart Booklet (dấu hiệu nguy hiểm toàn thân)", url: "https://www.afro.who.int/sites/default/files/2017-06/chartbooklet.pdf" },
+  { name: "AAP HealthyChildren – Fever: When to Call the Pediatrician", url: "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx" },
+  { name: "AAP HealthyChildren – Recommended Drinks for Young Children Ages 0–5", url: "https://www.healthychildren.org/English/healthy-living/nutrition/Pages/Recommended-Drinks-for-Young-Children-Ages-0-5.aspx" },
+  { name: "AAP HealthyChildren – When to Introduce Egg, Peanut Butter and Other Common Food Allergens", url: "https://www.healthychildren.org/English/healthy-living/nutrition/Pages/When-to-Introduce-Egg-Peanut-Butter-and-Other-Common-Food-Allergens-to-Your-Baby-Food-Allergy-Prevention-Tips.aspx" },
+  { name: "CDC – Foods and Drinks to Avoid or Limit (trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit.html" },
+  { name: "CDC – Choking Hazards (nguy cơ hóc nghẹn)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html" }
+];
