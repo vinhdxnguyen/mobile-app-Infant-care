@@ -435,6 +435,7 @@
     var head = '<div class="dayinfo"><div><span class="big">' + day.meals.length + "</span> bữa ăn dặm" + (day.snacks.length ? " + " + day.snacks.length + " bữa phụ" : "") +
       ' <span class="small muted">· bé ' + ageText(day.date) + "</span></div>" +
       '<div class="small">Mỗi bữa: ' + P.vol + ". Bú mẹ theo nhu cầu" + (m < 12 ? ", cho bú sau bữa ăn dặm." : ".") + ref("moh") + "</div>" +
+      '<div class="small">' + waterLine(m) + "</div>" +
       '<div class="small">Mỗi bữa chọn <b>1 món chính</b> (A hoặc B) và <b>1 món tập tự cầm</b> (A hoặc B). Món tự cầm chỉ là vài que nhỏ ăn kèm trong cùng bữa, không phải bữa riêng.</div>' +
       '<div class="needs small"><b>Nhu cầu mỗi ngày:</b> năng lượng từ ăn dặm khoảng ' + nd.kcal + " kcal" + ref("whopaho") + "; sắt " + nd.fe + " mg (tính cả sữa mẹ và thức ăn)" + ref("nihfe") + "." +
       (m < 7 ? "<br>Mốc năng lượng áp dụng cho cả giai đoạn 6–8 tháng; tháng đầu bé ăn ít và sữa mẹ vẫn là nguồn chính" + ref("moh") + "." : "") +
@@ -562,6 +563,44 @@
     $("stageDetail").innerHTML = '<div class="card"><h2>' + st.name + "</h2>" + stageInfoHtml(st) + '<p class="small muted">Nguồn:' + ref("moh", "whoiycf") + "</p></div>";
     // Lịch sử
     $("histBaby").innerHTML = historyHtml("baby");
+  }
+
+  // ---------- Uống nước ----------
+  function waterFor(m) { for (var i = 0; i < WATER.length; i++) if (m >= WATER[i].from && m < WATER[i].to) return WATER[i]; return WATER[WATER.length - 1]; }
+  function waterLine(m) {
+    var w = waterFor(m);
+    if (!w.moh) return "Nước: bé dưới 6 tháng bú mẹ hoàn toàn không cần uống thêm nước" + ref("nhsdrinks", "kkhwean") + ".";
+    return "Nước: khoảng " + w.moh + "/ngày (Bộ Y tế" + ref("moh") + "), uống từng ngụm nhỏ bằng cốc, trong hoặc sau bữa ăn.";
+  }
+  function renderWater() {
+    var m = ageMonthsAt(todayStr()) || 0, cur = waterFor(m);
+    var rows = WATER.map(function (w) {
+      return "<tr" + (w === cur ? ' class="cur"' : "") + "><td><b>" + w.label + "</b></td><td>" + (w.moh || "Không cho uống nước") + "</td><td>" + (w.aap || "–") + "</td><td>" + (w.kkh || "–") + "</td></tr>";
+    }).join("");
+    $("waterBody").innerHTML =
+      '<p class="small">Lượng nước uống mỗi ngày, chưa tính sữa mẹ và nước trong bột, cháo. Các nguồn đưa ra con số khác nhau, ứng dụng ghi cả ba để bạn so sánh.</p>' +
+      '<div class="scroll"><table class="wt"><thead><tr><th>Tuổi</th><th>Bộ Y tế' + ref("moh") + "</th><th>AAP (Mỹ)" + ref("aapdrinks") + "</th><th>KKH (Singapore)" + ref("kkhwean") + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      "<h3>Dưới 6 tháng</h3><ul>" +
+      "<li>Bé bú mẹ hoàn toàn không cần uống thêm nước; trời nóng bé có thể đòi bú nhiều hơn" + ref("nhsdrinks") + ".</li>" +
+      "<li>Bé bú sữa công thức có thể cần vài ngụm nước đun sôi để nguội khi trời nóng" + ref("nhsdrinks") + ".</li></ul>" +
+      "<h3>Mấy lần, mỗi lần bao nhiêu?</h3><ul>" +
+      "<li>Bộ Y tế: cho uống từng ngụm nhỏ, nhiều lần trong ngày; chia lượng cả ngày thành nhiều lần nhỏ; cho theo nhu cầu, không ép" + ref("moh") + ".</li>" +
+      "<li>Không nguồn nào nêu số lần mỗi ngày hay số ml mỗi lần, nên ứng dụng không tự đặt con số.</li></ul>" +
+      "<h3>Uống lúc nào: trong hay sau bữa ăn?</h3><ul>" +
+      "<li>Bộ Y tế: uống nhiều lần trong ngày, nhất là sau bữa ăn, khi trời nóng hoặc bé vận động nhiều" + ref("moh") + ".</li>" +
+      "<li>NHS và KKH: cho vài ngụm nước trong bữa ăn" + ref("nhsdrinks", "kkhwean") + ".</li>" +
+      "<li>Hai cách đều được: cho bé vài ngụm trong bữa và sau bữa. Sữa mẹ vẫn là đồ uống chính dưới 12 tháng" + ref("nhsdrinks") + ".</li></ul>" +
+      "<h3>Cách cho uống</h3><ul>" +
+      "<li>Dùng cốc hở, cốc có ống hút hoặc thìa từ khoảng 6 tháng; không dùng bình có van" + ref("nhsdrinks", "kkhwean", "aapdrinks") + ".</li>" +
+      "<li>Dùng nước sạch đun sôi để nguội" + ref("moh") + "; chính phủ Úc khuyên đun sôi để nguội đến khi bé 12 tháng" + ref("pbbwater") + ". Cốc của bé dùng riêng, rửa sạch, phơi khô" + ref("moh") + ".</li>" +
+      "<li>Khi bé ốm (sốt, tiêu chảy): cho bú và uống nhiều hơn; dung dịch bù điện giải pha đúng hướng dẫn" + ref("moh") + ".</li></ul>" +
+      "<h3>Không cho bé uống</h3><ul>" +
+      "<li>Nước ép trái cây (kể cả nguyên chất), nước ngọt, đồ uống có đường, trà, cà phê trước 12 tháng" + ref("moh", "aapdrinks", "kkhwean", "nhsdrinks") + ".</li>" +
+      "<li>Không thêm đường vào nước uống" + ref("moh") + ". Sữa bò tươi chưa dùng làm đồ uống trước 12 tháng" + ref("nhsdrinks") + ".</li></ul>" +
+      "<h3>Bé uống đủ chưa?</h3><ul>" +
+      "<li>Bộ Y tế: nước tiểu nhạt màu, đi tiểu từ 3–4 lần/ngày trở lên, bé tỉnh táo" + ref("moh") + ".</li>" +
+      "<li>Chính phủ Úc: 6–8 tã ướt mỗi 24 giờ, nước tiểu nhạt màu" + ref("pbbwater") + ". Hai nguồn nêu số lần khác nhau.</li>" +
+      "<li>Dấu hiệu thiếu nước, cần đi khám: thóp lõm, mắt trũng, khóc ít hoặc không có nước mắt, ít tã ướt hơn bình thường, nước tiểu vàng sẫm, lừ đừ hoặc quấy" + ref("nhsdehyd") + ".</li></ul>";
   }
 
   // ---------- Mẹ ----------
@@ -819,7 +858,7 @@
     try { history.replaceState(null, "", "#" + tab); } catch (e) {}
   }
 
-  function renderAll() { ensurePlan(); renderEmergency(); renderHeader(); renderToday(); renderFood(); renderMom(); renderGrowth(); renderMore(); fillRefs(); }
+  function renderAll() { ensurePlan(); renderEmergency(); renderHeader(); renderToday(); renderFood(); renderMom(); renderWater(); renderGrowth(); renderMore(); fillRefs(); }
   function fillRefs() { document.querySelectorAll("[data-refs]").forEach(function (el) { el.innerHTML = ref.apply(null, el.getAttribute("data-refs").split(",")); }); }
 
   document.addEventListener("click", function (ev) {

@@ -76,7 +76,7 @@ const STAGES = [
     texture: "Bột hoặc cháo nấu nhừ, nghiền nhuyễn rồi thô dần. Đặc vừa: nghiêng thìa bột không chảy thành dòng. Thêm thức ăn mềm cắt que để bé tập tự cầm.",
     meals: "6 tháng: 1 bữa/ngày. 7–8 tháng: 2 bữa/ngày. Chưa cần bữa phụ. Vẫn bú mẹ theo nhu cầu.",
     amount: "Bắt đầu 2–3 thìa con, tăng dần đến khoảng ½ bát con (100–120 ml) mỗi bữa.",
-    drinks: "Sữa mẹ là chính. Từ 6 tháng có thể cho uống vài ngụm nước sôi để nguội bằng cốc trong bữa ăn. Không cho sữa bò tươi làm đồ uống, không nước trái cây.",
+    drinks: "Sữa mẹ là chính. Nước đun sôi để nguội khoảng 50–100 ml/ngày (Bộ Y tế), từng ngụm nhỏ bằng cốc, trong hoặc sau bữa ăn. Không cho sữa bò tươi làm đồ uống, không nước trái cây. Xem mục Uống nước.",
     tips: [
       "Mỗi bữa nên đủ 4 nhóm: tinh bột, đạm (thịt, cá, trứng, đậu), chất béo (dầu, mỡ, vừng, lạc), rau củ.",
       "Thử từng món mới một, cách nhau 2–3 ngày, để dễ nhận ra món gây phản ứng.",
@@ -91,7 +91,7 @@ const STAGES = [
     texture: "Cháo đặc đến cơm nát; thịt, rau băm nhỏ. Bé tập bốc, nhón miếng mềm tự ăn.",
     meals: "3 bữa/ngày, có thể thêm 1 bữa phụ nếu bé đói. Tiếp tục bú mẹ.",
     amount: "½ đến ¾ bát con (150–170 ml) mỗi bữa.",
-    drinks: "Sữa mẹ là chính. Nước: khoảng ½–1 cốc (120–240 ml) mỗi ngày. Chưa cho sữa bò tươi làm đồ uống, không nước trái cây.",
+    drinks: "Sữa mẹ là chính. Nước đun sôi để nguội khoảng 120–180 ml/ngày (Bộ Y tế; AAP: 120–240 ml), từng ngụm nhỏ. Chưa cho sữa bò tươi làm đồ uống, không nước trái cây. Xem mục Uống nước.",
     tips: [
       "Mỗi bữa đủ 4 nhóm thực phẩm; mỗi ngày có thịt, cá hoặc trứng.",
       "Cho bé tự cầm, tự bốc; tập cầm thìa, uống bằng cốc.",
@@ -104,7 +104,7 @@ const STAGES = [
     texture: "Thức ăn gia đình, cơm nát, thịt thái nhỏ; nấu nhạt.",
     meals: "3 bữa chính và 2 bữa phụ mỗi ngày. Tiếp tục bú mẹ đến 2 tuổi hoặc lâu hơn.",
     amount: "¾ đến 1 bát con (170–220 ml) mỗi bữa.",
-    drinks: "Nếu không còn bú mẹ: thêm 2–3 cốc sữa mỗi ngày; sữa bò tươi tiệt trùng nguyên kem dùng được từ 12 tháng. Nước: 1–4 cốc (240–960 ml) mỗi ngày. Không trà, cà phê, nước ngọt; hạn chế nước trái cây (ăn trái cây tốt hơn).",
+    drinks: "Nếu không còn bú mẹ: thêm 2–3 cốc sữa mỗi ngày; sữa bò tươi tiệt trùng nguyên kem dùng được từ 12 tháng. Nước: khoảng 250–350 ml/ngày (Bộ Y tế; AAP: 240–960 ml). Không trà, cà phê, nước ngọt; hạn chế nước trái cây (ăn trái cây tốt hơn).",
     tips: [
       "Ngồi ăn cùng gia đình; cho bé tự xúc bằng thìa, uống bằng cốc thay bình bú.",
       "Lấy phần của bé ra trước khi nêm cho cả nhà; không cho thêm đường dưới 24 tháng.",
@@ -115,7 +115,7 @@ const STAGES = [
 ];
 
 const SOURCES = [
-  { key: "moh", name: "Bộ Y tế / Viện Dinh dưỡng – Hướng dẫn ăn bổ sung cho trẻ em từ 6 tháng tuổi đến 23 tháng tuổi", url: "https://viendinhduong.vn/storage/app/uploads/public/2026/07/18/quyet_dinh_hd_an_bo_sung.pdf" },
+  { key: "moh", name: "Bộ Y tế / Viện Dinh dưỡng – Hướng dẫn ăn bổ sung cho trẻ em từ 6 tháng tuổi đến 23 tháng tuổi (bản đăng trên viendinhduong.vn, chưa ghi số quyết định)", url: "https://viendinhduong.vn/storage/app/uploads/public/2026/07/18/quyet_dinh_hd_an_bo_sung.pdf" },
   { key: "unicefvn", name: "UNICEF Việt Nam – Thực đơn cho con từ 6 đến 12 tháng tuổi", url: "https://www.unicef.org/vietnam/vi/thuc-don-cho-con-tu-6-den-12-thang-tuoi" },
   { key: "aapblw", name: "AAP HealthyChildren – Baby-Led Weaning: Is It Safe?", url: "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/Baby-Led-Weaning-Is-It-Safe.aspx" },
   { key: "nhs6", name: "NHS – Weaning: from around 6 months", url: "https://www.nhs.uk/start-for-life/baby/weaning/what-to-feed-your-baby/from-around-6-months/" },
@@ -132,7 +132,7 @@ const SOURCES = [
   { name: "UNICEF – Feeding your baby after 6 months", url: "https://www.unicef.org/media/108431/file/Brochure%20Feeding%20After%206%20Months.pdf" },
   { key: "imci", name: "WHO/UNICEF – IMCI Chart Booklet (dấu hiệu nguy hiểm toàn thân)", url: "https://www.afro.who.int/sites/default/files/2017-06/chartbooklet.pdf" },
   { key: "aapfever", name: "AAP HealthyChildren – Fever: When to Call the Pediatrician", url: "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx" },
-  { name: "AAP HealthyChildren – Recommended Drinks for Young Children Ages 0–5", url: "https://www.healthychildren.org/English/healthy-living/nutrition/Pages/Recommended-Drinks-for-Young-Children-Ages-0-5.aspx" },
+  { key: "aapdrinks", name: "AAP HealthyChildren – Recommended Drinks for Young Children Ages 0–5", url: "https://www.healthychildren.org/English/healthy-living/nutrition/Pages/Recommended-Drinks-for-Young-Children-Ages-0-5.aspx" },
   { name: "AAP HealthyChildren – When to Introduce Egg, Peanut Butter and Other Common Food Allergens", url: "https://www.healthychildren.org/English/healthy-living/nutrition/Pages/When-to-Introduce-Egg-Peanut-Butter-and-Other-Common-Food-Allergens-to-Your-Baby-Food-Allergy-Prevention-Tips.aspx" },
   { key: "cdcavoid", name: "CDC – Foods and Drinks to Avoid or Limit (trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit.html" },
   { key: "cdcchoke", name: "CDC – Choking Hazards (nguy cơ hóc nghẹn)", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html" },
@@ -144,6 +144,10 @@ const SOURCES = [
   { key: "nhsvit", name: "NHS – Breastfeeding vitamins", url: "https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/breastfeeding/healthy-diet-when-breastfeeding/breastfeeding-vitamins/" },
   { key: "hpbmom", name: "HPB Singapore – An eating guide for breastfeeding mothers", url: "https://hpb.gov.sg/article/an-eating-guide-for-breastfeeding-mothers" },
   { key: "ninmom", name: "Vinmec – Thực đơn cho bà mẹ nuôi con bú theo khuyến cáo của Viện Dinh dưỡng Quốc gia", url: "https://www.vinmec.com/vi/tin-tuc/thong-tin-suc-khoe/thuc-don-cho-ba-me-nuoi-con-bu-theo-khuyen-cao-cua-vien-dinh-duong-quoc-gia/" },
+  { key: "nhsdrinks", name: "NHS – Drinks and cups for babies and young children", url: "https://www.nhs.uk/baby/weaning-and-feeding/drinks-and-cups-for-babies-and-young-children/" },
+  { key: "kkhwean", name: "KK Women's and Children's Hospital (Singapore) – Feeding in the first year (weaning)", url: "https://www.kkh.com.sg/patient-care/areas-of-care/allied-health-services/Documents/nd-handouts/9.1.1%20Feeding%20In%20The%20First%20Year%20(Weaning)%20Eng%20_no%20QR_no%20PW.pdf" },
+  { key: "pbbwater", name: "Pregnancy, Birth and Baby (Chính phủ Úc) – When can babies drink water?", url: "https://www.pregnancybirthbaby.org.au/when-can-babies-drink-water" },
+  { key: "nhsdehyd", name: "NHS – Dehydration", url: "https://www.nhs.uk/conditions/dehydration/" },
 ];
 
 // Số khẩn cấp và bệnh viện nhi (chỉ để xem, không có nút gọi)
@@ -177,3 +181,11 @@ const EMERGENCY = {
     ]
   }
 };
+
+// Nước uống theo tuổi (ml/ngày, chưa tính sữa và nước trong thức ăn)
+const WATER = [
+  { from: 0, to: 6, label: "0–6 tháng", moh: null, aap: null, kkh: null },
+  { from: 6, to: 9, label: "6–8 tháng", moh: "50–100 ml", aap: "120–240 ml", kkh: "60–120 ml (tối đa 240 ml)" },
+  { from: 9, to: 12, label: "9–11 tháng", moh: "120–180 ml", aap: "120–240 ml", kkh: "60–120 ml (tối đa 240 ml)" },
+  { from: 12, to: 25, label: "12–24 tháng", moh: "250–350 ml", aap: "240–960 ml", kkh: null }
+];
