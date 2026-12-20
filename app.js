@@ -245,9 +245,9 @@
         out.refKeys = ["cdciron", "cdcsolids", "fdacereal", "moh"];
       } else {
         out.texture = textureFor(m, "chao");
-        out.ing.push("Nấu một nồi cháo thịt rau theo công thức trong mục Món ăn (lượng cho nhiều bữa)");
+        out.ing.push(r.dish || "Nấu một nồi cháo thịt rau theo công thức trong mục Món ăn (lượng cho nhiều bữa)");
         out.ing.push("Hộp hoặc khay nhỏ có nắp, dùng cho thực phẩm, chia mỗi hộp vừa một bữa: " + P.vol);
-        out.steps.push("Nấu cháo theo công thức, đúng độ đặc theo tuổi của bé.");
+        out.steps.push(r.dish ? "Nấu món, để nguội bớt rồi chia hộp, mỗi hộp vừa một bữa." : "Nấu cháo theo công thức, đúng độ đặc theo tuổi của bé.");
         out.steps.push("Làm nguội nhanh và cho vào tủ lạnh hoặc tủ đông trong vòng 1 giờ (với cơm, cháo).");
         out.steps.push("Tủ lạnh dưới 5°C: dùng trong 24 giờ với món có gạo. Tủ đông dưới -18°C: ghi ngày trên hộp.");
         out.steps.push("Rã đông trong tủ lạnh hoặc bằng chế độ rã đông của lò vi sóng, không để ở nhiệt độ phòng. Dùng trong 24 giờ sau khi rã đông; không cấp đông lại.");
@@ -362,9 +362,12 @@
         if (o.t === "main" && m < 9) c.base = ((k + j + i) % 2 === 0) ? "bot" : "chao";
         return c;
       });
-      // Lựa chọn nhanh làm phương án B khoảng 1/3 số bữa
-      if ((k + j) % 3 === 2) {
-        var qs = QUICK.filter(function (q) { return (!q.maxAge || m < q.maxAge) && avoid.indexOf(q.id) < 0 && usedP.indexOf(pOf({ t: "quick", id: q.id })) < 0; });
+      // Mỗi ngày có một bữa mà phương án B là lựa chọn nhanh (đổi bữa theo ngày)
+      if (j === k % mp.meals) {
+        var qok = function (q, av) { var qp = pOf({ t: "quick", id: q.id }); return (!q.maxAge || m < q.maxAge) && (!q.minAge || m >= q.minAge) && av.indexOf(q.id) < 0 && av.indexOf("p:" + qp) < 0 && usedP.indexOf(qp) < 0; };
+        var qs = QUICK.filter(function (q) { return qok(q, avoid); });
+        if (!qs.length) { var av1 = prevDays.length ? dayIds(prevDays[prevDays.length - 1]) : []; qs = QUICK.filter(function (q) { return qok(q, av1); }); }
+        if (!qs.length) qs = QUICK.filter(function (q) { return qok(q, []); });
         if (qs.length) {
           // ưu tiên lựa chọn nhanh lâu chưa xuất hiện
           var last = function (id) { for (var x = prevDays.length - 1; x >= 0; x--) if (dayIds(prevDays[x]).indexOf(id) >= 0) return x; return -1; };
@@ -385,7 +388,7 @@
   function generatePlan(start) {
     var days = [];
     for (var k = 0; k < 30; k++) days.push(buildBabyDay(addDays(start, k), k, days));
-    return { v: 2, start: start, days: days };
+    return { v: 2, q: 2, start: start, days: days };
   }
   function regenAfter(plan, idx, builder) {
     for (var i = idx + 1; i < plan.days.length; i++) {
@@ -420,6 +423,7 @@
   function ensurePlan() {
     var t = todayStr();
     if (!validPlan(state.plan) || state.plan.days[state.plan.days.length - 1].date < t) { state.plan = generatePlan(t); save(); }
+    else if (state.plan.q !== 2) { regenAfter(state.plan, -1, buildBabyDay); state.plan.q = 2; save(); }
     if (!state.momPlan || !state.momPlan.days || state.momPlan.days[state.momPlan.days.length - 1].date < t) { state.momPlan = generateMom(t); save(); }
   }
   function findDay(plan, dateStr) {

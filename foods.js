@@ -246,5 +246,6 @@ const QUICK = [
   { id: "q-cereal-dudu", name: "Bột ngũ cốc tăng cường sắt pha sữa mẹ, trộn đu đủ chín nghiền", color: "#f3d9b0", top: ["#f6914a", "#f6914a"], maxAge: 12, cereal: true, fruit: "đu đủ chín" },
   { id: "q-cereal-chuoi", name: "Bột ngũ cốc tăng cường sắt pha sữa mẹ, trộn chuối chín nghiền", color: "#f3e2b0", top: ["#f6d860", "#f6d860"], maxAge: 12, cereal: true, fruit: "chuối chín" },
   { id: "q-cereal-bo", name: "Bột ngũ cốc tăng cường sắt trộn thịt bò xay nấu sẵn", color: "#efdcc0", top: ["#8c3b2e", "#8c3b2e"], maxAge: 12, cereal: true, meat: "bo" },
-  { id: "q-batch-chao", name: "Cháo thịt rau nấu sẵn, cấp đông, hâm lại", color: "#efe6d2", top: ["#d4907c", "#4f8a3c"], batch: true }
+  { id: "q-batch-chao", name: "Cháo thịt rau nấu sẵn, cấp đông, hâm lại", color: "#efe6d2", top: ["#d4907c", "#4f8a3c"], batch: true },
+  { id: "q-batch-thitsot", name: "Thịt heo băm sốt cà chua nấu sẵn, cấp đông, ăn với cơm nát", color: "#f1e3cf", top: ["#c9483a", "#d4907c"], batch: true, minAge: 12, meat: "heo", dish: "Nấu một nồi thịt heo nạc băm sốt cà chua, nêm thật nhạt (lượng cho nhiều bữa); khi ăn dùng với cơm nát nấu mới" }
 ];
