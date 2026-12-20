@@ -153,6 +153,13 @@ const SOURCES = [
   { key: "fdacereal", name: "FDA – Healthy Food Choices for Your Baby Aged 6–12 Months (ngũ cốc ăn dặm, asen)", url: "https://www.fda.gov/food/environmental-contaminants-food/help-protect-children-environmental-contaminants-healthy-food-choices-your-baby-aged-6-12-months" },
   { key: "nhsstart", name: "NHS – How to start weaning your baby (đồ ăn đóng túi, đóng lọ)", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/how-to-start-weaning-your-baby/" },
   { key: "nhsstore", name: "NHS – Storing and reheating food (bảo quản, hâm lại đồ ăn của bé)", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/storing-and-reheating-food/" },
+  { key: "cdczinc", name: "CDC – Zinc (dinh dưỡng trẻ sơ sinh và trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/vitamins-minerals/zinc.html" },
+  { key: "cdcvitd", name: "CDC – Vitamin D (dinh dưỡng trẻ sơ sinh và trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/vitamins-minerals/vitamin-d.html" },
+  { key: "aasm", name: "Paruthi S và cộng sự. Recommended Amount of Sleep for Pediatric Populations: A Consensus Statement of the American Academy of Sleep Medicine. J Clin Sleep Med 2016;12(6):785–786 (được AAP công nhận)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308/" },
+  { key: "rcnsleep", name: "Raising Children Network (Úc) – Baby sleep: 2–12 months", url: "https://raisingchildren.net.au/babies/sleep/understanding-sleep/baby-sleep-2-12-months" },
+  { key: "nhssleep", name: "NHS – Your baby's sleep patterns", url: "https://www.nhs.uk/best-start-in-life/baby/baby-basics/newborn-and-baby-sleeping-advice-for-parents/your-babys-sleep-patterns/" },
+  { key: "kkhsleep", name: "KK Women's and Children's Hospital (Singapore) – Sleep: growing up", url: "https://www.kkh.com.sg/symptoms-treatments/sleep-growing-up" },
+  { key: "kkhhabits", name: "KK Women's and Children's Hospital (Singapore) – Good sleep habits for children", url: "https://www.kkh.com.sg/symptoms-treatments/good-sleep-habits-for-children" },
 ];
 
 // Số khẩn cấp và bệnh viện nhi (chỉ để xem, không có nút gọi)
@@ -193,4 +200,13 @@ const WATER = [
   { from: 6, to: 9, label: "6–8 tháng", moh: "50–100 ml", aap: "120–240 ml", kkh: "60–120 ml (tối đa 240 ml)" },
   { from: 9, to: 12, label: "9–11 tháng", moh: "120–180 ml", aap: "120–240 ml", kkh: "60–120 ml (tối đa 240 ml)" },
   { from: 12, to: 25, label: "12–24 tháng", moh: "250–350 ml", aap: "240–960 ml", kkh: null }
+];
+
+
+// Giấc ngủ theo tuổi
+// total: tổng giờ ngủ trong 24 giờ (gồm ngủ ngày), theo AASM; dưới 4 tháng AASM không đưa ra khuyến nghị
+const SLEEP = [
+  { from: 0, to: 4, total: null, info: "Bé dưới 4 tháng ngủ rất khác nhau: có bé ngủ khoảng 8 giờ, có bé tới khoảng 18 giờ mỗi ngày", infoRef: ["nhssleep"], naps: "Chưa có nếp ngủ cố định; bé thức dậy để bú cả ngày lẫn đêm.", napsRef: ["nhssleep"] },
+  { from: 4, to: 12, total: [12, 16], info: "Tổng 12–16 giờ trong 24 giờ, tính cả ngủ ngày", infoRef: ["aasm"], night: "Ngủ đêm khoảng 10–14 giờ (3–11 tháng)", nightRef: ["kkhsleep"], naps: "Ngủ ngày 2–3 lần, mỗi lần từ 30 phút đến 2 giờ; số lần giảm dần khi gần 1 tuổi.", napsRef: ["rcnsleep", "kkhsleep"] },
+  { from: 12, to: 25, total: [11, 14], info: "Tổng 11–14 giờ trong 24 giờ, tính cả ngủ ngày", infoRef: ["aasm", "kkhsleep"], night: "", nightRef: [], naps: "Khoảng 18 tháng, phần lớn bé còn ngủ ngày 1 lần, dài 1–3 giờ.", napsRef: ["kkhsleep"] }
 ];

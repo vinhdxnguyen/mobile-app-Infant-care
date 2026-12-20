@@ -32,6 +32,21 @@
     <div id="todayMenu"></div>
     <button class="btn" data-go="food">Xem thực đơn 30 ngày</button>
   </div>
+  <div class="card" id="sleepCard">
+    <h2>Giấc ngủ</h2>
+    <div id="sleepInfo"></div>
+    <h3>Nhập giấc ngủ thực tế</h3>
+    <form id="sleepForm" class="form">
+      <label>Đêm ngày <input type="date" id="sDate" required></label>
+      <label>Giờ đi ngủ tối <input type="time" id="sBed"></label>
+      <label>Giờ dậy sáng hôm sau <input type="time" id="sWake"></label>
+      <label>Tổng giờ ngủ ngày (giờ) <input type="number" id="sNap" step="0.25" min="0" max="12" inputmode="decimal" placeholder="vd 2.5, không bắt buộc"></label>
+      <button class="btn primary" type="submit">Lưu</button>
+      <button class="btn" type="button" id="sCancel" hidden>Hủy sửa</button>
+    </form>
+    <p class="small muted">Tổng giờ ngủ chỉ được tính khi có giờ ngủ ngày. Giờ ngủ đêm tính từ lúc đi ngủ đến lúc dậy, gồm cả lúc bé thức giấc bú đêm.</p>
+    <div id="sleepList"></div>
+  </div>
   <div class="card" id="todayGrowth"></div>
   <div class="card danger-mini">
     <h2>Đi khám ngay nếu bé</h2>
@@ -51,7 +66,7 @@
     <button data-fview="plan" class="on">Thực đơn 30 ngày</button>
     <button data-fview="lib">Món ăn &amp; cách làm</button>
     <button data-fview="guide">Hướng dẫn</button>
-    <button data-fview="hist">Lịch sử</button>
+    <button data-fview="hist">Lịch sử 3 tháng</button>
   </div>
 
   <div id="fv-plan" class="fview">
@@ -73,7 +88,7 @@
 
   <div id="fv-hist" class="fview" hidden>
     <div class="card">
-      <h2>Lịch sử 30 ngày của bé</h2>
+      <h2>Lịch sử 3 tháng của bé: món ăn và giấc ngủ</h2>
       <div id="histBaby"></div>
     </div>
   </div>

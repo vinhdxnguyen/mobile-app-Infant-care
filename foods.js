@@ -249,3 +249,44 @@ const QUICK = [
   { id: "q-batch-chao", name: "Cháo thịt rau nấu sẵn, cấp đông, hâm lại", color: "#efe6d2", top: ["#d4907c", "#4f8a3c"], batch: true },
   { id: "q-batch-thitsot", name: "Thịt heo băm sốt cà chua nấu sẵn, cấp đông, ăn với cơm nát", color: "#f1e3cf", top: ["#c9483a", "#d4907c"], batch: true, minAge: 12, meat: "heo", dish: "Nấu một nồi thịt heo nạc băm sốt cà chua, nêm thật nhạt (lượng cho nhiều bữa); khi ăn dùng với cơm nát nấu mới" }
 ];
+
+
+// Chất dinh dưỡng cần chú trọng (theo CDC): fe sắt, zn kẽm, d vitamin D, c vitamin C (giúp hấp thu sắt từ thực vật)
+const NUT_LABEL = { fe: "sắt", zn: "kẽm", d: "vitamin D", c: "vitamin C" };
+const NUT_P = {
+  bo: ["fe", "zn"], heo: ["zn"], ga: [], gan: ["fe"], cahoi: ["zn", "d"], caloc: ["zn"], cadh: ["zn"], tom: ["zn"], trung: ["fe", "d"], dauphu: ["fe"]
+};
+const NUT_V = { bongcai: ["c"], klang: ["c"] };
+const NUT_ITEM = {
+  "bo-ham-xe": ["fe", "zn"], "ca-hap-mieng": ["zn"], "trung-cuon": ["fe", "d"], "dauphu-que": ["fe"],
+  "bongcai-cuong": ["c"], "klang-que": ["c"], "klang-hap": ["c"], "dudu-que": ["c"], "dudu": ["c"], "suachua": ["zn"],
+  "q-cereal-dudu": ["fe", "zn", "c"], "q-cereal-chuoi": ["fe", "zn"], "q-cereal-bo": ["fe", "zn"], "q-batch-thitsot": ["zn", "c"]
+};
+// Lời khuyên theo giai đoạn
+const NUTRI_STAGES = [
+  { from: 0, to: 6, items: [
+    { k: "milk", t: "Sữa mẹ", why: "Bú mẹ hoàn toàn trong 6 tháng đầu, chưa cần ăn uống thêm.", refs: ["whoiycf", "moh"] },
+    { k: "d", t: "Vitamin D", why: "Sữa mẹ thường không có đủ vitamin D cho bé. Hãy hỏi bác sĩ nhi về việc bổ sung vitamin D và liều dùng.", refs: ["cdcvitd"] },
+    { k: "fe", t: "Sắt", why: "Hỏi bác sĩ xem bé có cần bổ sung sắt trước 6 tháng không.", refs: ["cdciron"] }
+  ] },
+  { from: 6, to: 12, items: [
+    { k: "fe", t: "Sắt (quan trọng nhất)", why: "Sắt giúp não và hệ miễn dịch phát triển. Từ khoảng 6 tháng, bé cần sắt từ thức ăn; nhu cầu 7–12 tháng là 11 mg/ngày, và thức ăn thông thường khó đáp ứng đủ.", refs: ["cdciron", "nihfe", "whopaho"],
+      foods: "Thịt đỏ, gan, trứng, cá, thịt gà (sắt dễ hấp thu); bột ngũ cốc tăng cường sắt, đậu phụ, rau lá xanh đậm (sắt từ thực vật).", foodRefs: ["cdciron"] },
+    { k: "c", t: "Vitamin C đi kèm", why: "Ăn kèm thực phẩm giàu vitamin C giúp bé hấp thu sắt từ thực vật tốt hơn.", refs: ["cdciron"],
+      foods: "Bông cải xanh, khoai lang, đu đủ, cà chua, cam.", foodRefs: ["cdciron"] },
+    { k: "zn", t: "Kẽm", why: "Kẽm giúp bé lớn và tăng miễn dịch. Kẽm trong sữa mẹ giảm dần trong 6 tháng đầu, nên từ 6 tháng bé cần thức ăn có kẽm; nhu cầu 7–24 tháng là 3 mg/ngày.", refs: ["cdczinc"],
+      foods: "Thịt bò, thịt heo, cá, tôm cua, sữa chua, bột ngũ cốc tăng cường kẽm, các loại đậu.", foodRefs: ["cdczinc"] },
+    { k: "d", t: "Vitamin D", why: "Vitamin D giúp xương chắc khỏe. Khi bé ăn dặm, nên có thức ăn chứa vitamin D. Việc bổ sung vitamin D hãy hỏi bác sĩ.", refs: ["cdcvitd"],
+      foods: "Cá hồi, trứng.", foodRefs: ["cdcvitd"] }
+  ] },
+  { from: 12, to: 25, items: [
+    { k: "fe", t: "Sắt", why: "Bé vẫn cần sắt; nhu cầu 1–3 tuổi là 7 mg/ngày. Khoảng 12 tháng, bác sĩ thường xét nghiệm thiếu máu cho bé.", refs: ["nihfe", "cdciron"],
+      foods: "Thịt đỏ, gan, trứng, cá, thịt gà; đậu phụ, rau lá xanh đậm ăn kèm trái cây giàu vitamin C.", foodRefs: ["cdciron"] },
+    { k: "d", t: "Vitamin D", why: "Từ 12 tháng, sữa bò tươi tiệt trùng nguyên kem, không đường là nguồn vitamin D tốt; khoảng 2 cốc mỗi ngày.", refs: ["cdcvitd", "aapdrinks"],
+      foods: "Sữa bò tươi nguyên kem không đường, cá hồi, trứng, sữa chua.", foodRefs: ["cdcvitd"] },
+    { k: "zn", t: "Kẽm", why: "Nhu cầu 7–24 tháng là 3 mg/ngày.", refs: ["cdczinc"],
+      foods: "Thịt bò, thịt heo, cá, tôm cua, sữa chua, phô mai, các loại đậu.", foodRefs: ["cdczinc"] },
+    { k: "c", t: "Vitamin C đi kèm", why: "Giúp hấp thu sắt từ thực vật.", refs: ["cdciron"],
+      foods: "Bông cải xanh, khoai lang, đu đủ, cà chua, cam.", foodRefs: ["cdciron"] }
+  ] }
+];
