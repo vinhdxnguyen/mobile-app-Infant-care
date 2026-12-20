@@ -91,13 +91,13 @@ const FINGERS = [
   { id: "klang-que", name: "Khoai lang hấp cắt que", color: "#e98b3a", shape: "que", prep: "Khoai lang gọt vỏ, cắt que, hấp 10–15 phút đến khi thật mềm." },
   { id: "carot-que", name: "Cà rốt hấp mềm cắt que", color: "#f07f2a", shape: "que", prep: "Cà rốt gọt vỏ, cắt que, hấp hoặc luộc đến khi thật mềm (cà rốt sống rất dễ gây hóc)." },
   { id: "bongcai-cuong", name: "Bông cải xanh hấp (cầm phần cuống)", color: "#5c9a3a", shape: "bong", prep: "Cắt bông cải thành nhánh còn cuống dài để bé cầm, hấp đến khi mềm." },
-  { id: "chuoi-que", name: "Chuối chín cắt que", color: "#f6d860", shape: "que", prep: "Chuối chín bóc vỏ, cắt đôi theo chiều dọc rồi cắt que. Có thể để lại một đoạn vỏ ở đầu để bé cầm đỡ trơn." },
-  { id: "bo-que", name: "Quả bơ chín cắt que", color: "#9fc35a", shape: "que", prep: "Bơ thật chín, bỏ hạt và vỏ, cắt que dày." },
+  { id: "chuoi-que", nocook: true, name: "Chuối chín cắt que", color: "#f6d860", shape: "que", prep: "Chuối chín bóc vỏ, cắt đôi theo chiều dọc rồi cắt que. Có thể để lại một đoạn vỏ ở đầu để bé cầm đỡ trơn." },
+  { id: "bo-que", nocook: true, name: "Quả bơ chín cắt que", color: "#9fc35a", shape: "que", prep: "Bơ thật chín, bỏ hạt và vỏ, cắt que dày." },
   { id: "bido-que", name: "Bí đỏ hấp cắt que", color: "#f39c34", shape: "que", prep: "Bí đỏ gọt vỏ, bỏ hạt, cắt que dày, hấp đến khi thật mềm." },
   { id: "ktay-que", name: "Khoai tây hấp cắt que", color: "#e6cf86", shape: "que", prep: "Khoai tây gọt vỏ, cắt que, hấp đến khi thật mềm." },
   { id: "tao-hap", name: "Táo hấp mềm cắt que", color: "#f2e3a8", shape: "que", prep: "Táo gọt vỏ, bỏ lõi và hạt, cắt que dày, hấp đến khi thật mềm. Không cho ăn táo sống cứng." },
-  { id: "dudu-que", name: "Đu đủ chín cắt que", color: "#f6914a", shape: "que", prep: "Đu đủ chín mềm, bỏ hạt và vỏ, cắt que dày." },
-  { id: "xoai-que", name: "Xoài chín cắt que", color: "#f8c33c", shape: "que", prep: "Xoài chín mềm, gọt vỏ, cắt que dày từ phần thịt quanh hạt." },
+  { id: "dudu-que", nocook: true, name: "Đu đủ chín cắt que", color: "#f6914a", shape: "que", prep: "Đu đủ chín mềm, bỏ hạt và vỏ, cắt que dày." },
+  { id: "xoai-que", nocook: true, name: "Xoài chín cắt que", color: "#f8c33c", shape: "que", prep: "Xoài chín mềm, gọt vỏ, cắt que dày từ phần thịt quanh hạt." },
   { id: "ga-xe", name: "Thịt gà luộc xé sợi to", color: "#e3b98f", shape: "soi", prep: "Thịt gà (đùi bỏ da) luộc chín kỹ, xé thành sợi to theo thớ, mềm, không còn xương sụn.", iron: false },
   { id: "bo-ham-xe", name: "Thịt bò hầm mềm xé sợi", color: "#8c3b2e", shape: "soi", prep: "Thịt bò hầm thật lâu đến khi mềm nhừ, xé sợi to theo thớ.", iron: true },
   { id: "ca-hap-mieng", name: "Cá hấp gỡ xương thành miếng", color: "#f08a5d", shape: "mieng", prep: "Cá hồi tươi hấp chín, gỡ thật kỹ xương và da, tách thành miếng to mềm.", allergen: "cá" },
@@ -240,3 +240,11 @@ const MOM = {
   ]
 };
 const MOM_SLOTS = [["sang", "Bữa sáng", "khoảng 7h"], ["chinh", "Bữa trưa", "khoảng 12h"], ["phu", "Bữa phụ chiều", "khoảng 15h30"], ["chinh", "Bữa tối", "khoảng 18h30"], ["phu", "Bữa phụ tối", "khoảng 21h"]];
+
+// Lựa chọn nhanh khi ít thời gian nấu
+const QUICK = [
+  { id: "q-cereal-dudu", name: "Bột ngũ cốc tăng cường sắt pha sữa mẹ, trộn đu đủ chín nghiền", color: "#f3d9b0", top: ["#f6914a", "#f6914a"], maxAge: 12, cereal: true, fruit: "đu đủ chín" },
+  { id: "q-cereal-chuoi", name: "Bột ngũ cốc tăng cường sắt pha sữa mẹ, trộn chuối chín nghiền", color: "#f3e2b0", top: ["#f6d860", "#f6d860"], maxAge: 12, cereal: true, fruit: "chuối chín" },
+  { id: "q-cereal-bo", name: "Bột ngũ cốc tăng cường sắt trộn thịt bò xay nấu sẵn", color: "#efdcc0", top: ["#8c3b2e", "#8c3b2e"], maxAge: 12, cereal: true, meat: "bo" },
+  { id: "q-batch-chao", name: "Cháo thịt rau nấu sẵn, cấp đông, hâm lại", color: "#efe6d2", top: ["#d4907c", "#4f8a3c"], batch: true }
+];

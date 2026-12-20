@@ -222,9 +222,42 @@
         out.nutr = t2;
         out.nutrNote = "Tính từ gạo, phần đạm chính và dầu ăn; chưa tính rau, canh và gia vị.";
       } else out.nutrNote = "Chưa có số liệu cho món này trong bảng thành phần thực phẩm ứng dụng dùng.";
+    } else if (t === "quick") {
+      r = findBy(QUICK, id); if (!r) return null;
+      out.title = r.name; out.iron = !!r.cereal; out.pkey = id; out.quick = true;
+      out.svg = Art.bowl(id, r.color, r.top, { chunky: m >= 9 && !!r.batch, grains: !!r.batch });
+      if (r.cereal) {
+        out.texture = m < 7 ? "Pha mịn, sánh vừa (rất mịn ở giai đoạn đầu)." : "Pha đặc dần theo tuổi; vẫn theo đúng hướng dẫn trên bao bì.";
+        out.ing.push("Bột ngũ cốc ăn dặm có bổ sung sắt: lượng theo hướng dẫn trên bao bì");
+        out.ing.push("Sữa mẹ, sữa công thức hoặc nước đun sôi để nguội để pha");
+        if (r.fruit) out.ing.push("1–2 thìa " + r.fruit + " nghiền");
+        if (r.meat) out.ing.push("Thịt bò xay đã nấu chín " + P.meat + " (nấu sẵn, chia khay, cấp đông)");
+        out.steps.push("Rửa tay, dùng bát thìa sạch.");
+        if (r.meat) out.steps.push("Rã đông một phần thịt bò trong tủ lạnh từ tối hôm trước, hoặc bằng chế độ rã đông của lò vi sóng; hâm thật nóng đều rồi để nguội.");
+        out.steps.push("Pha bột đúng theo hướng dẫn trên bao bì; không pha loãng hơn hay đặc hơn mức hướng dẫn.");
+        out.steps.push(r.fruit ? "Trộn " + r.fruit + " nghiền vào bột." : "Trộn thịt bò vào bột, khuấy đều.");
+        out.steps.push("Cho bé ăn bằng thìa ngay. Bột đã pha dùng trong 2 giờ; phần bé ăn dở thì bỏ, không để dành.");
+        out.notes.push("Chọn bột có ghi bổ sung sắt trên nhãn, không thêm đường hoặc ít đường; xem nguồn gốc, hạn dùng, nhãn phụ tiếng Việt với hàng nhập khẩu.");
+        out.notes.push("Nên đổi nhiều loại hạt (yến mạch, lúa mạch, nhiều loại hạt), không chỉ dùng bột gạo, để giảm nguy cơ phơi nhiễm asen.");
+        out.notes.push("Bột ngũ cốc chủ yếu là tinh bột; trong ngày vẫn cần thịt, cá, trứng hoặc đậu ở bữa khác.");
+        if (r.fruit === "đu đủ chín") out.notes.push("Đu đủ giàu vitamin C, giúp bé hấp thu sắt từ bột ngũ cốc tốt hơn.");
+        out.nutrNote = "Lượng sắt và năng lượng tùy từng loại bột; xem bảng dinh dưỡng trên bao bì.";
+        out.refKeys = ["cdciron", "cdcsolids", "fdacereal", "moh"];
+      } else {
+        out.texture = textureFor(m, "chao");
+        out.ing.push("Nấu một nồi cháo thịt rau theo công thức trong mục Món ăn (lượng cho nhiều bữa)");
+        out.ing.push("Hộp hoặc khay nhỏ có nắp, dùng cho thực phẩm, chia mỗi hộp vừa một bữa: " + P.vol);
+        out.steps.push("Nấu cháo theo công thức, đúng độ đặc theo tuổi của bé.");
+        out.steps.push("Làm nguội nhanh và cho vào tủ lạnh hoặc tủ đông trong vòng 1 giờ (với cơm, cháo).");
+        out.steps.push("Tủ lạnh dưới 5°C: dùng trong 24 giờ với món có gạo. Tủ đông dưới -18°C: ghi ngày trên hộp.");
+        out.steps.push("Rã đông trong tủ lạnh hoặc bằng chế độ rã đông của lò vi sóng, không để ở nhiệt độ phòng. Dùng trong 24 giờ sau khi rã đông; không cấp đông lại.");
+        out.steps.push("Hâm thật nóng đều (trên 70°C), chỉ hâm một lần, để nguội vừa ăn rồi cho bé ăn. Phần bé ăn dở thì bỏ.");
+        out.nutrNote = "Hàm lượng dinh dưỡng như món cháo bạn đã nấu (xem công thức tương ứng).";
+        out.refKeys = ["nhsstore", "moh"];
+      }
     } else if (t === "finger" || t === "feeder") {
       r = t === "feeder" ? FEEDER : findBy(FINGERS, id); if (!r) return null;
-      out.title = r.name; out.iron = !!r.iron;
+      out.title = r.name; out.iron = !!r.iron; out.nocook = !!r.nocook;
       if (r.allergen) out.allergens.push(r.allergen);
       out.svg = Art.plate(id, r.color, r.shape);
       out.ing.push(t === "feeder" ? "Một túi nhai sạch; vài miếng trái cây chín mềm." : "Vài que hoặc miếng để bé tự cầm; bé ăn bao nhiêu là tùy bé, không ép.");
@@ -277,10 +310,10 @@
   function dayHasChoice(day) {
     return (day.meals || []).some(function (ml) { return ml.main.c != null || ml.side.c != null; }) || (day.snacks || []).some(function (s) { return s.c != null; });
   }
-  function isWeekly(o) { return (o.t === "main" && PROTEINS[findBy(MAINS, o.id).p].weekly) || (o.t === "family" && findBy(FAMILY, o.id).weekly) || (o.t === "mom" && momFind(o.id).weekly); }
+  function isWeekly(o) { if (o.t === "quick") return false; return (o.t === "main" && PROTEINS[findBy(MAINS, o.id).p].weekly) || (o.t === "family" && findBy(FAMILY, o.id).weekly) || (o.t === "mom" && momFind(o.id).weekly); }
   var FAMILY_P = { "f-ca-kho": "caloc", "f-rau-ngot": "trung", "f-ga-bongcai": "ga", "f-dauphu-ca": "dauphu", "f-bun-ga": "ga", "f-tom-rim": "tom", "f-trung-thit": "trung", "f-nui-bo": "bo", "f-gan": "gan", "f-ca-hoi": "cahoi" };
-  function pOf(o) { return o.t === "main" ? findBy(MAINS, o.id).p : o.t === "family" ? (FAMILY_P[o.id] || o.id) : o.id; }
-  function isIron(o) { return o.t === "main" ? !!PROTEINS[findBy(MAINS, o.id).p].iron : o.t === "family" ? !!findBy(FAMILY, o.id).iron : false; }
+  function pOf(o) { if (o.t === "quick") { var q = findBy(QUICK, o.id); return q && q.meat ? q.meat : o.id; } return o.t === "main" ? findBy(MAINS, o.id).p : o.t === "family" ? (FAMILY_P[o.id] || o.id) : o.id; }
+  function isIron(o) { if (o.t === "quick") return !!findBy(QUICK, o.id).cereal; return o.t === "main" ? !!PROTEINS[findBy(MAINS, o.id).p].iron : o.t === "family" ? !!findBy(FAMILY, o.id).iron : false; }
 
   // Chọn 2 lựa chọn khác nhau từ danh sách, tránh món gần đây
   function pickTwo(cands, avoid, usedP, weeklyOk, k, preferIron) {
@@ -329,6 +362,16 @@
         if (o.t === "main" && m < 9) c.base = ((k + j + i) % 2 === 0) ? "bot" : "chao";
         return c;
       });
+      // Lựa chọn nhanh làm phương án B khoảng 1/3 số bữa
+      if ((k + j) % 3 === 2) {
+        var qs = QUICK.filter(function (q) { return (!q.maxAge || m < q.maxAge) && avoid.indexOf(q.id) < 0 && usedP.indexOf(pOf({ t: "quick", id: q.id })) < 0; });
+        if (qs.length) {
+          // ưu tiên lựa chọn nhanh lâu chưa xuất hiện
+          var last = function (id) { for (var x = prevDays.length - 1; x >= 0; x--) if (dayIds(prevDays[x]).indexOf(id) >= 0) return x; return -1; };
+          qs.sort(function (a, b) { return last(a.id) - last(b.id); });
+          opts[1] = { t: "quick", id: qs[0].id }; usedP.push(pOf(opts[1]));
+        }
+      }
       var side = pickTwo(fingers, avoid, null, true, k * 2 + j * 3, false).map(function (o) { return { t: "finger", id: o.id }; });
       if (m < 9 && (k + j) % 5 === 4) side[1] = { t: "feeder", id: FEEDER.id };
       day.meals.push({ time: mp.times[j], main: { opts: opts, c: null }, side: { opts: side, c: null }, done: false });
@@ -411,7 +454,8 @@
     return '<div class="opt' + (chosen ? " chosen" : sel != null ? " other" : "") + '">' +
       '<button class="optpic" data-open="' + path + "|" + idx + '" aria-label="Xem cách làm ' + esc(r.title) + '">' + r.svg + '<span class="ab">' + (idx === 0 ? "A" : "B") + "</span></button>" +
       '<div class="optname">' + esc(r.title) + "</div>" + info +
-      (r.iron ? '<span class="tag ok">giàu sắt</span>' : "") +
+      (r.iron ? '<span class="tag ok">' + (r.quick ? "có bổ sung sắt" : "giàu sắt") + "</span>" : "") +
+      (r.quick ? '<span class="tag mid">nhanh</span>' : "") + (r.nocook ? '<span class="tag mid">không cần nấu</span>' : "") +
       '<button class="pick" data-pick="' + path + "|" + idx + '">' + (chosen ? "✓ Đã chọn" : "Chọn") + "</button></div>";
   }
   function slotHtml(title, hint, slot, m, path) {
@@ -521,7 +565,7 @@
   // ---------- Ăn dặm ----------
   var fview = "plan", selStage = null, libAge = null, libType = "main", libBase = "chao", selDayB = null, selDayM = null;
   var LIB_AGES = [["6", 6.3, "6 tháng"], ["78", 7.5, "7–8 tháng"], ["911", 10, "9–11 tháng"], ["1218", 15, "12–18 tháng"], ["1923", 21, "19–24 tháng"]];
-  var LIB_TYPES = [["main", "Bột, cháo"], ["finger", "Bé tự cầm"], ["snack", "Bữa phụ"], ["family", "Cơm gia đình"]];
+  var LIB_TYPES = [["main", "Bột, cháo"], ["quick", "Nhanh"], ["finger", "Bé tự cầm"], ["snack", "Bữa phụ"], ["family", "Cơm gia đình"]];
 
   function renderFood() {
     document.querySelectorAll("#foodSeg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-fview") === fview); });
@@ -545,7 +589,7 @@
     if ((libType === "snack" && am < 9) || (libType === "family" && am < 12)) {
       html = '<p class="card small">' + (libType === "snack" ? "Dưới 9 tháng bé chưa cần bữa phụ." : "Cơm gia đình dành cho bé từ 12 tháng.") + "</p>";
     } else {
-      var list = libType === "main" ? MAINS : libType === "finger" ? FINGERS.concat(am < 9 ? [FEEDER] : []) : libType === "snack" ? SNACKS : FAMILY;
+      var list = libType === "main" ? MAINS : libType === "quick" ? QUICK.filter(function (q) { return !q.maxAge || am < q.maxAge; }) : libType === "finger" ? FINGERS.concat(am < 9 ? [FEEDER] : []) : libType === "snack" ? SNACKS : FAMILY;
       html = list.filter(function (r) { return !r.minAge || am >= r.minAge; }).map(function (r) {
         var o = { t: r === FEEDER ? "feeder" : libType, id: r.id, base: libBase };
         var x = recipe(o, am);
@@ -642,7 +686,7 @@
     if (!r) return;
     $("sheetBody").innerHTML = '<div class="hero">' + r.svg + "</div>" +
       '<h2 id="sheetTitle">' + esc(r.title) + "</h2>" +
-      (o.t === "mom" ? (r.tags ? '<p class="small muted">' + esc(r.tags.join(", ")) + "</p>" : "") : '<p class="small muted">' + esc(ctxLabel || "") + (r.iron ? " · giàu sắt" : "") + "</p>") +
+      (o.t === "mom" ? (r.tags ? '<p class="small muted">' + esc(r.tags.join(", ")) + "</p>" : "") : '<p class="small muted">' + esc(ctxLabel || "") + (r.iron ? (r.quick ? " · có bổ sung sắt" : " · giàu sắt") : "") + (r.quick ? " · nhanh" : "") + (r.nocook ? " · không cần nấu" : "") + "</p>") +
       (r.texture ? '<p class="small"><b>Độ đặc:</b> ' + esc(r.texture) + ref("moh") + "</p>" : "") +
       (r.nutr ? '<div class="nutrbox"><b>Ước tính mỗi bữa:</b> ' + fmtN(r.nutr) + ref("matvare") + '<br><span class="small muted">' + esc(r.nutrNote) + "</span></div>" :
         (r.nutrNote ? '<p class="small muted">' + esc(r.nutrNote) + "</p>" : "")) +
@@ -651,6 +695,7 @@
       (r.notes.length ? '<div class="notebox">' + r.notes.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "") +
       (o.t === "main" || o.t === "family" ? '<p class="muted small">Lượng theo Bảng 8, Hướng dẫn ăn bổ sung của Bộ Y tế' + ref("moh") + '; điều chỉnh theo sức ăn của bé. Hình minh họa được vẽ trong ứng dụng.</p>' :
         o.t === "finger" ? '<p class="muted small">Cách chuẩn bị món tự cầm theo hướng dẫn của AAP' + ref("aapblw") + ". Hình minh họa được vẽ trong ứng dụng.</p>" :
+        o.t === "quick" ? '<p class="muted small">Nguồn:' + ref.apply(null, r.refKeys) + ". Hình minh họa được vẽ trong ứng dụng.</p>" :
         o.t === "feeder" ? '<p class="muted small">Nguồn:' + ref("theurich") + ". Hình minh họa được vẽ trong ứng dụng.</p>" : '<p class="muted small">Hình minh họa được vẽ trong ứng dụng.</p>');
     $("sheet").hidden = false;
     document.body.classList.add("noscroll");

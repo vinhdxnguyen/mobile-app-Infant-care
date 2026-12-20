@@ -148,6 +148,11 @@ const SOURCES = [
   { key: "kkhwean", name: "KK Women's and Children's Hospital (Singapore) – Feeding in the first year (weaning)", url: "https://www.kkh.com.sg/patient-care/areas-of-care/allied-health-services/Documents/nd-handouts/9.1.1%20Feeding%20In%20The%20First%20Year%20(Weaning)%20Eng%20_no%20QR_no%20PW.pdf" },
   { key: "pbbwater", name: "Pregnancy, Birth and Baby (Chính phủ Úc) – When can babies drink water?", url: "https://www.pregnancybirthbaby.org.au/when-can-babies-drink-water" },
   { key: "nhsdehyd", name: "NHS – Dehydration", url: "https://www.nhs.uk/conditions/dehydration/" },
+  { key: "cdciron", name: "CDC – Iron (dinh dưỡng trẻ sơ sinh và trẻ nhỏ)", url: "https://www.cdc.gov/infant-toddler-nutrition/vitamins-minerals/iron.html" },
+  { key: "cdcsolids", name: "CDC – When, What, and How to Introduce Solid Foods", url: "https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/when-what-and-how-to-introduce-solid-foods.html" },
+  { key: "fdacereal", name: "FDA – Healthy Food Choices for Your Baby Aged 6–12 Months (ngũ cốc ăn dặm, asen)", url: "https://www.fda.gov/food/environmental-contaminants-food/help-protect-children-environmental-contaminants-healthy-food-choices-your-baby-aged-6-12-months" },
+  { key: "nhsstart", name: "NHS – How to start weaning your baby (đồ ăn đóng túi, đóng lọ)", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/how-to-start-weaning-your-baby/" },
+  { key: "nhsstore", name: "NHS – Storing and reheating food (bảo quản, hâm lại đồ ăn của bé)", url: "https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/storing-and-reheating-food/" },
 ];
 
 // Số khẩn cấp và bệnh viện nhi (chỉ để xem, không có nút gọi)
